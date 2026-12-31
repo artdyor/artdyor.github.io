@@ -266,8 +266,10 @@ footer {
   }
   .hero {
     padding: 5.5rem 1.25rem 4rem;
-    min-height: 70vh;
-    background-position: center center;
+    min-height: 85vh;
+    background: 
+      linear-gradient(rgba(7, 7, 11, 0.45), rgba(7, 7, 11, 0.6)),
+      url('dyorcult-hero-mobile.jpg') center/cover no-repeat;
   }
   .section {
     padding: 4rem 1.25rem;
@@ -281,8 +283,11 @@ footer {
   }
 }
 
-@media (max-width: 640px) and (orientation: portrait) {
+@media (max-width: 640px) and (orientation: landscape) {
   .hero {
-    background-position: center 30%;
+    min-height: 100vh;
+    background: 
+      linear-gradient(rgba(7, 7, 11, 0.5), rgba(7, 7, 11, 0.65)),
+      url('dyorcult-hero-bg.jpg') center/cover no-repeat;
   }
 }
