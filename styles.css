@@ -71,8 +71,9 @@ nav {
   padding: 8.5rem 1.5rem 7rem;
   text-align: center;
   background: 
-    linear-gradient(rgba(7, 7, 11, 0.6), rgba(7, 7, 11, 0.75)),
+    linear-gradient(rgba(7, 7, 11, 0.5), rgba(7, 7, 11, 0.65)),
     url('dyorcult-hero-bg.jpg') center/cover no-repeat;
+  background-attachment: scroll;
 }
 
 .container {
@@ -264,7 +265,9 @@ footer {
     display: none;
   }
   .hero {
-    padding: 6rem 1.25rem 4.5rem;
+    padding: 5.5rem 1.25rem 4rem;
+    min-height: 70vh;
+    background-position: center center;
   }
   .section {
     padding: 4rem 1.25rem;
@@ -275,5 +278,11 @@ footer {
   }
   .links {
     grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) and (orientation: portrait) {
+  .hero {
+    background-position: center 30%;
   }
 }
