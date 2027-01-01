@@ -677,7 +677,9 @@ function nearestCandlePrice(timestamp){
 
 // Detect SKR increases where the wallet also spent SOL or USDC.
 
+
  // Values based on the selected candle interval are estimates, not exact trade receipts.
+async function inspectSignature(info){
 async function inspectSignature(info){
  const tx=await rpc("getTransaction",[
   info.signature,
