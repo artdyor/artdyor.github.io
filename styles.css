@@ -291,3 +291,233 @@ footer {
       url('dyorcult-hero-bg.jpg') center/cover no-repeat;
   }
 }
+
+/* =====================================
+   PERSONAL SKR SAVINGS TRACKER
+   ===================================== */
+
+.skr-card {
+  margin-top: 28px;
+  padding: 28px;
+  text-align: left;
+  color: #f5f7f6;
+  background: linear-gradient(145deg, #151b1a, #0b0e0d);
+  border: 1px solid rgba(140, 247, 184, 0.22);
+  border-radius: 20px;
+  overflow-wrap: anywhere;
+}
+
+.skr-card-header,
+.skr-progress-heading,
+.skr-history-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.skr-label {
+  color: #a9b7af;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+}
+
+.skr-live-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: #8cf7b8;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.skr-live-dot {
+  width: 8px;
+  height: 8px;
+  flex: 0 0 8px;
+  border-radius: 50%;
+  background: #76f7b0;
+  box-shadow: 0 0 10px rgba(118, 247, 176, 0.5);
+}
+
+.skr-balance {
+  margin-top: 25px;
+  font-size: clamp(30px, 6vw, 48px);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.045em;
+  overflow-wrap: anywhere;
+}
+
+.skr-value {
+  margin-top: 10px;
+  color: #a9b7af;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.skr-progress-section {
+  margin-top: 30px;
+}
+
+.skr-progress-heading {
+  margin-bottom: 12px;
+  align-items: flex-start;
+}
+
+#skr-progress-text {
+  color: #dce8e0;
+  font-size: 12px;
+  text-align: right;
+}
+
+.skr-progress-track {
+  height: 9px;
+  overflow: hidden;
+  border-radius: 99px;
+  background: #29332d;
+}
+
+.skr-progress-fill {
+  width: 0;
+  height: 100%;
+  border-radius: inherit;
+  background: #8cf7b8;
+  transition: width 0.5s ease;
+}
+
+.skr-card-divider {
+  height: 1px;
+  margin: 26px 0;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.skr-details {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+.skr-details > div {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+.skr-details strong {
+  color: #f5f7f6;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.skr-status {
+  margin: 20px 0 0;
+  color: #a9b7af;
+  font-size: 12px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+.skr-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  margin-top: 22px;
+  font-size: 13px;
+}
+
+.skr-actions a,
+.skr-transaction a {
+  color: #8cf7b8;
+  text-decoration: none;
+}
+
+.skr-actions a:hover,
+.skr-transaction a:hover {
+  text-decoration: underline;
+}
+
+.skr-history {
+  margin-top: 38px;
+  text-align: left;
+}
+
+.skr-history-heading {
+  align-items: baseline;
+  flex-wrap: wrap;
+}
+
+.skr-history h3 {
+  margin: 0;
+  font-size: 20px;
+}
+
+.skr-transaction {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px 0;
+  border-bottom: 1px solid rgba(128, 128, 128, 0.2);
+}
+
+.skr-transaction > div:first-child {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.skr-transaction strong {
+  font-size: 13px;
+}
+
+.skr-transaction p {
+  margin: 0;
+  color: #a9b7af;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.skr-transaction a {
+  font-size: 11px;
+}
+
+.skr-transaction-amount {
+  flex-shrink: 0;
+  font-size: 13px;
+  font-weight: 700;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.skr-disclaimer {
+  margin-top: 22px;
+  color: #8d9991;
+  font-size: 11px;
+  line-height: 1.7;
+}
+
+@media (max-width: 480px) {
+  .skr-card {
+    padding: 20px;
+    border-radius: 16px;
+  }
+
+  .skr-transaction {
+    gap: 10px;
+  }
+
+  .skr-transaction-amount {
+    max-width: 45%;
+    font-size: 12px;
+    white-space: normal;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skr-progress-fill {
+    transition: none;
+  }
+}
