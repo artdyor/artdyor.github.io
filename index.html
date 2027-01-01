@@ -50,11 +50,13 @@ section{padding:65px 0;scroll-margin-top:80px}.heading{margin-bottom:25px}.headi
 <script>
 "use strict";
 
-// IMPORTANT: Use a newly rotated key. Public HTML cannot keep API keys secret.
 const WALLET = "ARtC8hnL7MHrCbBkhuzxEyXbTf6QbjJkEuB1jXrSDyor";
 const SKR_MINT = "SKRbvo6Gf7GondiT3BbTfuRDPqLWei4j2Qy2NPGZhW3";
 const USDC_MINT = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v";
 const GOAL_SKR = 1000000;
+
+// Replace this placeholder with your newly rotated Helius key.
+// Do not paste the key into chats or public posts. A key in public HTML is visible to visitors.
 const HELIUS_API_KEY = "742f1882-4e4b-4b7f-a91b-02770a2ebf7c";
 
 const RPCS = [
@@ -68,8 +70,27 @@ const $=id=>document.getElementById(id);
 const fmt=(n,digits=4)=>Number(n).toLocaleString("en-US",{maximumFractionDigits:digits});
 const usd=n=>Number.isFinite(n)?n.toLocaleString("en-US",{style:"currency",currency:"USD",maximumFractionDigits:2}):"Unavailable";
 function errorBox(id,message){const el=$(id);el.textContent=message||"";el.classList.toggle("visible",Boolean(message))}
-async function rpc(method,params){let lastError;for(const url of RPCS){const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),12000);try{const response=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({jsonrpc:"2.0",id:rpcId++,method,params}),signal:controller.signal});if(!response.ok)throw new Error("RPC HTTP "+response.status);const data=await response.json();if(data.error)throw new Error(data.error.message||"RPC error");if(!("result"in data))throw new Error("Invalid RPC response");return data.result}catch(e){lastError=e;console.warn("Solana RPC failed:",e)}finally{clearTimeout(timeout)}}throw lastError||new Error("All RPC endpoints failed")}
-async function apiJson(url){const response=await fetch(url,{headers:{accept:"application/json"}});if(!response.ok)throw new Error("Market API HTTP "+response.status);return response.json()}
+async function rpc(method,params){
+ let lastError;
+ for(const url of RPCS){
+  const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),12000);
+  try{
+   const response=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({jsonrpc:"2.0",id:rpcId++,method,params}),signal:controller.signal});
+   if(!response.ok)throw new Error("RPC HTTP "+response.status);
+   const data=await response.json();
+   if(data.error)throw new Error(data.error.message||"RPC error");
+   if(!("result"in data))throw new Error("Invalid RPC response");
+   return data.result;
+  }catch(e){lastError=e;console.warn("Solana RPC failed:",e)}
+  finally{clearTimeout(timeout)}
+ }
+ throw lastError||new Error("All RPC endpoints failed");
+}
+async function apiJson(url){
+ const response=await fetch(url,{headers:{accept:"application/json;version=20230203"}});
+ if(!response.ok)throw new Error("Market API HTTP "+response.status);
+ return response.json();
+}
 
 // Wallet balances: check both Solana token programs.
 async function fetchBalances(){
@@ -91,20 +112,17 @@ async function fetchBalances(){
  errorBox("balanceError",errors.length?errors.join(" ")+" The tracker will retry automatically.":"");
 }
 
-// Pick a SKR pool; prefer USDC quote pools, otherwise the most liquid pool.
-async function apiJson(url) {
-  const response = await fetch(url, {
-    headers: {
-      accept: "application/json;version=20230203"
-    }
-  });
-
-  if (!response.ok) {
-    throw new Error(`Market API HTTP ${response.status}: ${url}`);
-  }
-
-  return response.json();
+// Use the exact pool that was successfully tested in the browser.
+async function getPool(){
+ if(chartPool)return chartPool;
+ return chartPool={
+  address:"VY1ZQXjqBwvuWgVfTfhqanJe96GGoQrX7xZZDrWPGiT",
+  name:"Verified SKR pool",
+  base:SKR_MINT,
+  quote:""
+ };
 }
+
 // Current price and market cap are fetched separately from historical candles.
 async function fetchTokenMarket(){
  const priceEl=$("currentSkrPrice"),capEl=$("skrMarketCap"),priceNote=$("priceUpdatedNote"),capNote=$("marketCapNote");
@@ -125,57 +143,119 @@ async function fetchTokenMarket(){
   else{const fdv=Number(a.fdv_usd);if(Number.isFinite(fdv)&&fdv>0){capEl.textContent=usd(fdv);capNote.textContent="Fully diluted valuation (not circulating market cap)"}else{capEl.textContent="Unavailable";capNote.textContent="Provider did not report market cap"}}
  }catch(e){
   console.warn("SKR token info request failed:",e);
-  if(chartCandles.length){const p=chartCandles[chartCandles.length-1].close;currentPrice=p;priceEl.textContent="$"+p.toLocaleString("en-US",{minimumFractionDigits:4,maximumFractionDigits:10});priceNote.textContent="Estimated from latest daily candle"}else{priceEl.textContent="Unavailable";priceNote.textContent="Could not retrieve token price"}
+  if(chartCandles.length){const p=chartCandles[chartCandles.length-1].close;currentPrice=p;priceEl.textContent="$"+p.toLocaleString("en-US",{minimumFractionDigits:4,maximumFractionDigits:10});priceNote.textContent="Estimated from latest daily candle";const balance=Number(($("skrBalance").textContent||"").replace(/,/g,""));if(Number.isFinite(balance))$("positionValue").textContent=usd(balance*p)}
+  else{priceEl.textContent="Unavailable";priceNote.textContent="Could not retrieve token price"}
   capEl.textContent="Unavailable";capNote.textContent="Market-cap data unavailable from provider";
  }
 }
 
 async function fetchCandles(days){
  const pool=await getPool();
- // GeckoTerminal's token=base candles are appropriate when SKR is the pool's base token.
- const tokenSide=pool.base===SKR_MINT?"base":"quote";
- const json=await apiJson(`${GECKO}/networks/solana/pools/${pool.address}/ohlcv/day?aggregate=1&limit=${Number(days)}&currency=usd&token=${tokenSide}`);
+ // The endpoint tested successfully without a token-side parameter, so use that same request.
+ const url=`${GECKO}/networks/solana/pools/${pool.address}/ohlcv/day?aggregate=1&limit=${Number(days)}&currency=usd`;
+ const json=await apiJson(url);
  const list=json.data?.attributes?.ohlcv_list||[];
- const candles=list.filter(r=>Array.isArray(r)&&r.length>=5).map(r=>({time:Number(r[0]),open:Number(r[1]),high:Number(r[2]),low:Number(r[3]),close:Number(r[4]),volume:Number(r[5]||0)})).filter(c=>c.time>0&&c.close>0).sort((a,b)=>a.time-b.time);
- if(!candles.length)throw new Error("No historical price candles returned.");chartCandles=candles;
- if(currentPrice===null)currentPrice=candles[candles.length-1].close;
+ const candles=list
+  .filter(r=>Array.isArray(r)&&r.length>=5)
+  .map(r=>({time:Number(r[0]),open:Number(r[1]),high:Number(r[2]),low:Number(r[3]),close:Number(r[4]),volume:Number(r[5]||0)}))
+  .filter(c=>Number.isFinite(c.time)&&Number.isFinite(c.close)&&c.time>0&&c.close>0)
+  .sort((a,b)=>a.time-b.time);
+ if(!candles.length)throw new Error("No historical price candles returned.");
+ chartCandles=candles;chartPool=pool;
+ currentPrice=candles[candles.length-1].close;
  return candles;
 }
-function nearestCandlePrice(timestamp){if(!chartCandles.length)return null;let nearest=chartCandles[0],distance=Math.abs(nearest.time-timestamp);for(const c of chartCandles){const d=Math.abs(c.time-timestamp);if(d<distance){nearest=c;distance=d}}return distance<=36*3600?nearest.close:null}
-function ownerTokenAmount(list,mint,owner){let amount=0;for(const item of list||[])if(item.mint===mint&&item.owner===owner){const decimals=Number(item.uiTokenAmount?.decimals||0),raw=Number(item.uiTokenAmount?.amount||"0");amount+=raw/(10**decimals)}return amount}
+function nearestCandlePrice(timestamp){
+ if(!chartCandles.length)return null;
+ let nearest=chartCandles[0],distance=Math.abs(nearest.time-timestamp);
+ for(const c of chartCandles){const d=Math.abs(c.time-timestamp);if(d<distance){nearest=c;distance=d}}
+ return distance<=36*3600?nearest.close:null;
+}
+function ownerTokenAmount(list,mint,owner){
+ let amount=0;
+ for(const item of list||[])if(item.mint===mint&&item.owner===owner){
+  const decimals=Number(item.uiTokenAmount?.decimals||0),raw=Number(item.uiTokenAmount?.amount||"0");
+  amount+=raw/(10**decimals);
+ }
+ return amount;
+}
 async function inspectSignature(info){
  const tx=await rpc("getTransaction",[info.signature,{encoding:"jsonParsed",commitment:"confirmed",maxSupportedTransactionVersion:0}]);
- if(!tx||!tx.meta||tx.meta.err)return null;const meta=tx.meta;
+ if(!tx||!tx.meta||tx.meta.err)return null;
+ const meta=tx.meta;
  const before=ownerTokenAmount(meta.preTokenBalances,SKR_MINT,WALLET),after=ownerTokenAmount(meta.postTokenBalances,SKR_MINT,WALLET),delta=after-before;
  if(delta<=0.000001)return null;
  const keys=tx.transaction?.message?.accountKeys||[],index=keys.findIndex(k=>(typeof k==="string"?k:k.pubkey)===WALLET);
- let solSpent=0;if(index>=0&&meta.preBalances?.[index]!=null&&meta.postBalances?.[index]!=null){const lamportDelta=(meta.preBalances[index]-meta.postBalances[index])/1e9,fee=meta.fee/1e9;solSpent=Math.max(0,lamportDelta-fee)}
+ let solSpent=0;
+ if(index>=0&&meta.preBalances?.[index]!=null&&meta.postBalances?.[index]!=null){
+  const lamportDelta=(meta.preBalances[index]-meta.postBalances[index])/1e9,fee=meta.fee/1e9;
+  solSpent=Math.max(0,lamportDelta-fee);
+ }
  const usdcBefore=ownerTokenAmount(meta.preTokenBalances,USDC_MINT,WALLET),usdcAfter=ownerTokenAmount(meta.postTokenBalances,USDC_MINT,WALLET),usdcSpent=Math.max(0,usdcBefore-usdcAfter);
  if(solSpent<0.0001&&usdcSpent<0.01)return null;
  const timestamp=Number(tx.blockTime||info.blockTime||0),price=nearestCandlePrice(timestamp);
- return{signature:info.signature,timestamp,skr:delta,price,estimatedUsd:price?delta*price:null,solSpent,usdcSpent,source:price?"Historical daily candle estimate":"No matching historical candle"};
+ return{signature:info.signature,timestamp,skr:delta,price,estimatedUsd:price?delta*price:null,solSpent,usdcSpent,source:price?"Estimated using nearest daily candle; not necessarily actual spend":"No matching historical candle"};
 }
-async function mapLimit(items,limit,fn){const out=new Array(items.length);let next=0;await Promise.all(Array.from({length:Math.min(limit,items.length)},async()=>{while(true){const i=next++;if(i>=items.length)return;try{out[i]=await fn(items[i])}catch(e){console.warn("Transaction inspection failed",e);out[i]=null}}}));return out}
-async function fetchBuys(){const sigs=await rpc("getSignaturesForAddress",[WALLET,{limit:100,commitment:"confirmed"}]);const txs=await mapLimit(sigs||[],4,inspectSignature);latestBuys=txs.filter(Boolean).sort((a,b)=>a.timestamp-b.timestamp);chartBuys=latestBuys;renderBuys(latestBuys);$("buyCount").textContent=`${latestBuys.length} detected`;return latestBuys}
+async function mapLimit(items,limit,fn){
+ const out=new Array(items.length);let next=0;
+ await Promise.all(Array.from({length:Math.min(limit,items.length)},async()=>{
+  while(true){const i=next++;if(i>=items.length)return;try{out[i]=await fn(items[i])}catch(e){console.warn("Transaction inspection failed",e);out[i]=null}}
+ }));
+ return out;
+}
+async function fetchBuys(){
+ const sigs=await rpc("getSignaturesForAddress",[WALLET,{limit:100,commitment:"confirmed"}]);
+ const txs=await mapLimit(sigs||[],4,inspectSignature);
+ latestBuys=txs.filter(Boolean).sort((a,b)=>a.timestamp-b.timestamp);chartBuys=latestBuys;renderBuys(latestBuys);
+ $("buyCount").textContent=`${latestBuys.length} detected`;return latestBuys;
+}
 function renderBuys(buys){
  const list=$("buyList");list.replaceChildren();
- if(!buys.length){const empty=document.createElement("div");empty.className="empty";empty.textContent="No qualifying SKR acquisitions detected in the latest 100 wallet transactions. Incoming transfers may also be detected if they include a SOL or USDC outflow.";list.appendChild(empty);$("totalInvested").textContent="$0.00";return}
- let total=0;for(const buy of [...buys].reverse()){if(buy.estimatedUsd!==null)total+=buy.estimatedUsd;const row=document.createElement("div");row.className="activity-row";const left=document.createElement("div"),title=document.createElement("div"),date=document.createElement("div");title.className="activity-title";title.textContent=`+${fmt(buy.skr,4)} SKR`;date.className="activity-date";date.textContent=buy.timestamp?new Date(buy.timestamp*1000).toLocaleString():"Time unavailable";left.append(title,date);const right=document.createElement("div"),value=document.createElement("div");right.className="activity-right";value.textContent=buy.estimatedUsd===null?"USD estimate unavailable":usd(buy.estimatedUsd);right.append(value);row.append(left,right);row.style.cursor="pointer";row.setAttribute("role","button");row.tabIndex=0;row.addEventListener("click",()=>showBuy(buy));row.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();showBuy(buy)}});list.appendChild(row)}
+ if(!buys.length){
+  const empty=document.createElement("div");empty.className="empty";
+  empty.textContent="No qualifying SKR acquisitions detected in the latest 100 wallet transactions. Incoming transfers without a SOL or USDC outflow may not appear.";
+  list.appendChild(empty);$("totalInvested").textContent="$0.00";return;
+ }
+ let total=0;
+ for(const buy of [...buys].reverse()){
+  if(buy.estimatedUsd!==null)total+=buy.estimatedUsd;
+  const row=document.createElement("div");row.className="activity-row";
+  const left=document.createElement("div"),title=document.createElement("div"),date=document.createElement("div");
+  title.className="activity-title";title.textContent=`+${fmt(buy.skr,4)} SKR`;
+  date.className="activity-date";date.textContent=buy.timestamp?new Date(buy.timestamp*1000).toLocaleString():"Time unavailable";
+  left.append(title,date);
+  const right=document.createElement("div"),value=document.createElement("div");right.className="activity-right";
+  value.textContent=buy.estimatedUsd===null?"USD estimate unavailable":usd(buy.estimatedUsd);right.append(value);
+  row.append(left,right);row.style.cursor="pointer";row.setAttribute("role","button");row.tabIndex=0;
+  row.addEventListener("click",()=>showBuy(buy));
+  row.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();showBuy(buy)}});
+  list.appendChild(row);
+ }
  $("totalInvested").textContent=usd(total);
 }
 function bubbleRadius(amount){if(!Number.isFinite(amount)||amount<=0)return 5;if(amount>100)return Math.min(25,10+Math.sqrt(amount-100)*.65);return Math.max(5,Math.sqrt(amount)*.65)}
 function drawChart(){
- hideBuy();
  const canvas=$("priceChart"),rect=canvas.getBoundingClientRect(),cw=Math.max(300,rect.width),ch=Math.max(240,rect.height),dpr=window.devicePixelRatio||1;
- canvas.width=Math.round(cw*dpr);canvas.height=Math.round(ch*dpr);const ctx=canvas.getContext("2d");ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,cw,ch);canvasPoints=[];
+ canvas.width=Math.round(cw*dpr);canvas.height=Math.round(ch*dpr);
+ const ctx=canvas.getContext("2d");ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,cw,ch);canvasPoints=[];
  if(!chartCandles.length){ctx.fillStyle="#969cab";ctx.font="13px system-ui";ctx.fillText("Price history is currently unavailable.",18,30);return}
- const pad={left:66,right:16,top:24,bottom:34},w=cw-pad.left-pad.right,h=ch-pad.top-pad.bottom,minT=chartCandles[0].time,maxT=chartCandles[chartCandles.length-1].time,prices=chartCandles.map(c=>c.close),minP=Math.min(...prices)*.94,maxP=Math.max(...prices)*1.06,rangeT=Math.max(1,maxT-minT),rangeP=Math.max(1e-8,maxP-minP),x=t=>pad.left+(t-minT)/rangeT*w,y=p=>pad.top+(1-(p-minP)/rangeP)*h;
+ const pad={left:66,right:16,top:24,bottom:34},w=cw-pad.left-pad.right,h=ch-pad.top-pad.bottom;
+ const minT=chartCandles[0].time,maxT=chartCandles[chartCandles.length-1].time,prices=chartCandles.map(c=>c.close);
+ const minP=Math.min(...prices)*.94,maxP=Math.max(...prices)*1.06,rangeT=Math.max(1,maxT-minT),rangeP=Math.max(1e-8,maxP-minP);
+ const x=t=>pad.left+(t-minT)/rangeT*w,y=p=>pad.top+(1-(p-minP)/rangeP)*h;
  ctx.font="10px system-ui";ctx.fillStyle="#969cab";ctx.strokeStyle="rgba(255,255,255,.09)";
  for(let i=0;i<=4;i++){const yy=pad.top+h*i/4,p=maxP-rangeP*i/4;ctx.beginPath();ctx.moveTo(pad.left,yy);ctx.lineTo(cw-pad.right,yy);ctx.stroke();ctx.textAlign="right";ctx.fillText("$"+p.toFixed(p<.01?5:3),pad.left-8,yy+3)}
- ctx.beginPath();chartCandles.forEach((c,i)=>i?ctx.lineTo(x(c.time),y(c.close)):ctx.moveTo(x(c.time),y(c.close)));ctx.strokeStyle="#b8ff65";ctx.lineWidth=2;ctx.lineJoin="round";ctx.stroke();
+ ctx.beginPath();chartCandles.forEach((c,i)=>i?ctx.lineTo(x(c.time),y(c.close)):ctx.moveTo(x(c.time),y(c.close)));
+ ctx.strokeStyle="#b8ff65";ctx.lineWidth=2;ctx.lineJoin="round";ctx.stroke();
  const last=chartCandles[chartCandles.length-1];ctx.lineTo(x(last.time),pad.top+h);ctx.lineTo(x(minT),pad.top+h);ctx.closePath();ctx.fillStyle="rgba(184,255,101,.055)";ctx.fill();
- ctx.fillStyle="#969cab";ctx.textAlign="left";ctx.fillText(new Date(minT*1000).toLocaleDateString(undefined,{month:"short",day:"numeric"}),pad.left,pad.top+h+23);ctx.textAlign="right";ctx.fillText(new Date(maxT*1000).toLocaleDateString(undefined,{month:"short",day:"numeric"}),cw-pad.right,pad.top+h+23);
- for(const buy of chartBuys){if(!buy.timestamp||!buy.price||buy.estimatedUsd===null||buy.timestamp<minT||buy.timestamp>maxT)continue;const xx=x(buy.timestamp),yy=y(buy.price),r=bubbleRadius(buy.estimatedUsd);ctx.beginPath();ctx.arc(xx,yy,r,0,Math.PI*2);ctx.fillStyle="rgba(139,233,253,.78)";ctx.fill();ctx.strokeStyle="#08090c";ctx.lineWidth=1.5;ctx.stroke();canvasPoints.push({x:xx,y:yy,r,buy})}
+ ctx.fillStyle="#969cab";ctx.textAlign="left";ctx.fillText(new Date(minT*1000).toLocaleDateString(undefined,{month:"short",day:"numeric"}),pad.left,pad.top+h+23);
+ ctx.textAlign="right";ctx.fillText(new Date(maxT*1000).toLocaleDateString(undefined,{month:"short",day:"numeric"}),cw-pad.right,pad.top+h+23);
+ for(const buy of chartBuys){
+  if(!buy.timestamp||!buy.price||buy.estimatedUsd===null||buy.timestamp<minT||buy.timestamp>maxT)continue;
+  const xx=x(buy.timestamp),yy=y(buy.price),r=bubbleRadius(buy.estimatedUsd);
+  ctx.beginPath();ctx.arc(xx,yy,r,0,Math.PI*2);ctx.fillStyle="rgba(139,233,253,.78)";ctx.fill();
+  ctx.strokeStyle="#08090c";ctx.lineWidth=1.5;ctx.stroke();canvasPoints.push({x:xx,y:yy,r,buy});
+ }
 }
 function showBuy(buy,point=null){
  const tip=$("bubbleDetail"),canvas=$("priceChart"),panel=canvas.closest(".chart-panel"),stamp=buy.timestamp?new Date(buy.timestamp*1000):null;
@@ -188,31 +268,64 @@ function showBuy(buy,point=null){
  $("detailMarketCapNote").textContent="Historical circulating supply and market-cap snapshots are not available, so no value is guessed.";
  $("detailMethod").textContent=buy.source||"Estimated from available market data";
  tip.classList.add("visible");
- if(point){let left=canvas.offsetLeft+point.x+point.r+12,top=canvas.offsetTop+point.y-20;const maxLeft=panel.clientWidth-tip.offsetWidth-12;left=Math.max(12,Math.min(left,maxLeft));if(top+tip.offsetHeight>panel.clientHeight-8)top=Math.max(68,canvas.offsetTop+point.y-tip.offsetHeight-12);tip.style.left=left+"px";tip.style.top=Math.max(65,top)+"px"}
- else{tip.style.left="12px";tip.style.top="75px"}
+ if(point){
+  let left=canvas.offsetLeft+point.x+point.r+12,top=canvas.offsetTop+point.y-20;
+  const maxLeft=panel.clientWidth-tip.offsetWidth-12;left=Math.max(12,Math.min(left,maxLeft));
+  if(top+tip.offsetHeight>panel.clientHeight-8)top=Math.max(68,canvas.offsetTop+point.y-tip.offsetHeight-12);
+  tip.style.left=left+"px";tip.style.top=Math.max(65,top)+"px";
+ }else{tip.style.left="12px";tip.style.top="75px"}
 }
-function hideBuy(){ $("bubbleDetail").classList.remove("visible"); }
-function nearestBubble(event){const rect=$("priceChart").getBoundingClientRect(),px=event.clientX-rect.left,py=event.clientY-rect.top;let nearest=null,distance=Infinity;for(const p of canvasPoints){const d=Math.hypot(p.x-px,p.y-py);if(d<distance&&d<Math.max(22,p.r+10)){nearest=p;distance=d}}return nearest}
+function hideBuy(){$("bubbleDetail").classList.remove("visible")}
+function nearestBubble(event){
+ const rect=$("priceChart").getBoundingClientRect(),px=event.clientX-rect.left,py=event.clientY-rect.top;
+ let nearest=null,distance=Infinity;
+ for(const p of canvasPoints){const d=Math.hypot(p.x-px,p.y-py);if(d<distance&&d<Math.max(22,p.r+10)){nearest=p;distance=d}}
+ return nearest;
+}
 $("priceChart").addEventListener("mousemove",event=>{const point=nearestBubble(event);$("priceChart").style.cursor=point?"pointer":"default";if(point)showBuy(point.buy,point);else hideBuy()});
 $("priceChart").addEventListener("mouseleave",hideBuy);
 $("priceChart").addEventListener("click",event=>{const point=nearestBubble(event);if(point)showBuy(point.buy,point);else hideBuy()});
 
-
 async function refreshAll(){
- if(busy)return;busy=true;$("refreshButton").disabled=true;$("refreshButton").textContent="Refreshing...";
+ if(busy)return;
+ busy=true;$("refreshButton").disabled=true;$("refreshButton").textContent="Refreshing...";
  try{
-  const candleTask=fetchCandles($("chartPeriod").value);
-  await Promise.allSettled([fetchBalances(),candleTask]);
+  // Keep wallet and market requests independent: price API trouble must not break balances.
+  const results=await Promise.allSettled([fetchBalances(),fetchCandles($("chartPeriod").value)]);
+  const candleResult=results[1];
+  if(candleResult.status==="fulfilled"){
+   errorBox("chartError","");
+   $("chartNote").textContent=`Price data: GeckoTerminal. Pool: ${chartPool?.name||chartPool?.address||"selected SKR pool"}. Daily candles and purchase values are estimates.`;
+  }else{
+   console.error("Price history request failed:",candleResult.reason);
+   $("chartNote").textContent="Market price history unavailable.";
+   errorBox("chartError",`Could not load SKR price history: ${candleResult.reason?.message||"unknown error"}. Try Refresh again later.`);
+  }
   await fetchTokenMarket();
-  if(chartCandles.length){errorBox("chartError","");$("chartNote").textContent=`Price data: GeckoTerminal. Pool: ${chartPool?.name||chartPool?.address||"selected SKR pool"}. Daily candles and purchase values are estimates.`}
-  else{$("chartNote").textContent="Market price history unavailable.";errorBox("chartError","Could not load SKR price history. Try again later.")}
   try{await fetchBuys()}catch(e){console.error("Buy detection failed:",e);$("buyCount").textContent="Temporarily unavailable";$("buyList").innerHTML='<div class="empty">Could not scan recent transactions. Try again later.</div>'}
-  drawChart();$("lastUpdated").textContent="Last checked: "+new Date().toLocaleTimeString();
- }catch(e){console.error("Refresh failed:",e);errorBox("chartError","Some market data could not be loaded. Press Refresh to try again.");drawChart()}
- finally{busy=false;$("refreshButton").disabled=false;$("refreshButton").textContent="↻ Refresh"}
+  drawChart();
+  $("lastUpdated").textContent="Last checked: "+new Date().toLocaleTimeString();
+ }catch(e){
+  console.error("Refresh failed:",e);
+  errorBox("chartError","Some data could not be loaded. Press Refresh to try again.");
+  drawChart();
+ }finally{
+  busy=false;$("refreshButton").disabled=false;$("refreshButton").textContent="↻ Refresh";
+ }
 }
 $("refreshButton").addEventListener("click",refreshAll);
-$("chartPeriod").addEventListener("change",async()=>{try{await fetchCandles($("chartPeriod").value);await fetchTokenMarket();drawChart();$("chartNote").textContent="Historical market candles loaded. Purchase prices are estimates.";errorBox("chartError","")}catch(e){console.error(e);errorBox("chartError","Could not load that chart period. Try again later.")}});
+$("chartPeriod").addEventListener("change",async()=>{
+ try{
+  await fetchCandles($("chartPeriod").value);
+  await fetchTokenMarket();
+  drawChart();
+  $("chartNote").textContent="Historical market candles loaded. Purchase prices are estimates.";
+  errorBox("chartError","");
+ }catch(e){
+  console.error("Chart period request failed:",e);
+  errorBox("chartError",`Could not load that chart period: ${e.message||"unknown error"}. Try again later.`);
+ }
+});
 window.addEventListener("resize",drawChart);
 refreshAll();setInterval(refreshAll,REFRESH_MS);
 </script>
