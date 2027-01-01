@@ -457,65 +457,6 @@ async function fetchTokenMarket() {
   }
 }
 
-
-  if(price!==null){
-   currentPrice=price;
-   priceEl.textContent="$"+price.toLocaleString("en-US",{
-    minimumFractionDigits:4,
-    maximumFractionDigits:10
-   });
-
-   priceNote.textContent=a.price_usd
-    ?"Latest reported token price"
-    :"Estimated from latest available daily candle";
-
-   const balance=Number(
-    ($("skrBalance").textContent||"").replace(/,/g,"")
-   );
-
-   $("positionValue").textContent=Number.isFinite(balance)
-    ?usd(balance*price)
-    :"Price unavailable";
-  }else{
-   priceEl.textContent="Unavailable";
-   priceNote.textContent="No usable price returned by provider";
-  }
-
-  if(Number.isFinite(cap)&&cap>0){
-   capEl.textContent=usd(cap);
-   capNote.textContent="Provider-reported market capitalization";
-  }else{
-   const fdv=Number(a.fdv_usd);
-
-   if(Number.isFinite(fdv)&&fdv>0){
-    capEl.textContent=usd(fdv);
-    capNote.textContent="Fully diluted valuation (not circulating market cap)";
-   }else{
-    capEl.textContent="Unavailable";
-    capNote.textContent="Provider did not report market cap";
-   }
-  }
- }catch(e){
-  console.warn("SKR token info request failed:",e);
-
-  if(chartCandles.length){
-   const p=chartCandles[chartCandles.length-1].close;
-   currentPrice=p;
-   priceEl.textContent="$"+p.toLocaleString("en-US",{
-    minimumFractionDigits:4,
-    maximumFractionDigits:10
-   });
-   priceNote.textContent="Estimated from latest daily candle";
-  }else{
-   priceEl.textContent="Unavailable";
-   priceNote.textContent="Could not retrieve token price";
-  }
-
-  capEl.textContent="Unavailable";
-  capNote.textContent="Market-cap data unavailable from provider";
- }
-}
-
 async function fetchCandles(days){
  const pool=await getPool();
  const tokenSide=pool.base===SKR_MINT?"base":"quote";
