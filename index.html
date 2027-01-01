@@ -1,22 +1,27 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>ArtDYOR — Dyorcult</title>
-  <meta name="description" content="ArtDYOR is an independent Solana developer building under the Dyorcult brand. Focused on non-custodial, mobile-first tools.">
+  <meta name="description" content="ArtDYOR is an independent Solana developer building under the Dyorcult brand. Focused on non-custodial, mobile-first tools and personal SKR savings tracking.">
+  <meta name="theme-color" content="#0b0e0d">
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="styles.css">
 </head>
+
 <body>
   <header>
     <nav>
       <div class="logo">DYORCULT</div>
       <div class="nav-links">
         <a href="#about">About</a>
+        <a href="#skr-portfolio">SKR Savings</a>
         <a href="#connect">Connect</a>
       </div>
     </nav>
@@ -24,51 +29,525 @@
 
   <main>
     <section class="hero">
-  <div class="container">
-    <p class="eyebrow">Independent Developer</p>
-    <h1>ArtDYOR</h1>
-    <p class="tagline">There is no second best</p>
-  </div>
+      <div class="container">
+        <p class="eyebrow">Independent Developer</p>
+        <h1>ArtDYOR</h1>
+        <p class="tagline">There is no second best</p>
+      </div>
     </section>
 
     <section id="about" class="section">
-  <div class="container narrow">
-    <h2>About</h2>
-    <p class="lead">Independent Solana Mobile developer building & creating non custodial dApps for the Solana Seeker ecosystem with a focus on self custody, simplicity, and practical utility.</p>
-    <div class="stats">
-      <div class="stat">
-        <span class="stat-number">Solana</span>
-        <span class="stat-label">Mobile</span>
+      <div class="container narrow">
+        <h2>About</h2>
+        <p class="lead">
+          Independent Solana Mobile developer building and creating
+          non-custodial dApps for the Solana Seeker ecosystem with a
+          focus on self-custody, simplicity, and practical utility.
+        </p>
+
+        <div class="stats">
+          <div class="stat">
+            <span class="stat-number">Solana</span>
+            <span class="stat-label">Mobile</span>
+          </div>
+          <div class="stat">
+            <span class="stat-number">100%</span>
+            <span class="stat-label">Non-custodial</span>
+          </div>
+          <div class="stat">
+            <span class="stat-number">Seeker</span>
+            <span class="stat-label">Focused</span>
+          </div>
+        </div>
       </div>
-      <div class="stat">
-        <span class="stat-number">100%</span>
-        <span class="stat-label">Non-custodial</span>
+    </section>
+
+    <!-- Personal SKR savings tracker -->
+    <section id="skr-portfolio" class="section">
+      <div class="container narrow">
+        <p class="eyebrow">PERSONAL ON-CHAIN TRACKER</p>
+        <h2>My SKR Savings</h2>
+        <p class="lead">
+          Every token counts. Tracking my SKR holdings on Solana.
+        </p>
+
+        <div class="skr-card">
+          <div class="skr-card-header">
+            <span class="skr-label">TOTAL SKR HELD</span>
+            <span class="skr-live-indicator">
+              <span class="skr-live-dot"></span>
+              <span id="skr-live-label">CONNECTING</span>
+            </span>
+          </div>
+
+          <div id="skr-balance" class="skr-balance">Loading…</div>
+
+          <p id="skr-subtitle" class="skr-value">
+            Reading your public on-chain balance
+          </p>
+
+          <div class="skr-progress-section">
+            <div class="skr-progress-heading">
+              <span class="skr-label">SAVINGS GOAL</span>
+              <span id="skr-progress-text">Set in code</span>
+            </div>
+            <div
+              class="skr-progress-track"
+              role="progressbar"
+              aria-label="SKR savings goal progress"
+              aria-valuemin="0"
+              aria-valuemax="100"
+              aria-valuenow="0"
+              id="skr-progress-bar"
+            >
+              <div id="skr-progress-fill" class="skr-progress-fill"></div>
+            </div>
+          </div>
+
+          <div class="skr-card-divider"></div>
+
+          <div class="skr-details">
+            <div>
+              <span class="skr-label">TOKEN</span>
+              <strong>Solana Mobile SKR</strong>
+            </div>
+            <div>
+              <span class="skr-label">NETWORK</span>
+              <strong>Solana Mainnet</strong>
+            </div>
+          </div>
+
+          <p id="skr-status" class="skr-status" role="status">
+            Connecting to Solana…
+          </p>
+
+          <div class="skr-actions">
+            <a
+              href="https://solscan.io/account/ARtC8hnL7MHrCbBkhuzxEyXbTf6QbjJkEuB1jXrSDyor"
+              target="_blank"
+              rel="noopener noreferrer"
+            >View wallet ↗</a>
+
+            <a
+              href="https://solanamobile.com/skr"
+              target="_blank"
+              rel="noopener noreferrer"
+            >Official SKR ↗</a>
+          </div>
+        </div>
+
+        <div class="skr-history">
+          <div class="skr-history-heading">
+            <h3>Recent SKR Activity</h3>
+            <span class="skr-label">ON-CHAIN</span>
+          </div>
+
+          <p id="skr-history-status" class="skr-status">
+            Loading recent activity…
+          </p>
+          <div id="skr-transactions"></div>
+        </div>
+
+        <p class="skr-disclaimer">
+          Public blockchain data. Incoming transfers are not necessarily
+          purchases. Balance shown reflects SKR in token accounts owned
+          by this wallet and does not include separately staked tokens.
+        </p>
       </div>
-      <div class="stat">
-        <span class="stat-number">Seeker</span>
-        <span class="stat-label">Focused</span>
-      </div>
-    </div>
-  </div>
     </section>
   </main>
 
-  <footer>
-  <div class="container">
-    <div class="footer-links">
-      <a href="https://x.com/ArtDYOR" target="_blank" rel="noopener" aria-label="X">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
-      </a>
-      <a href="https://instagram.com/dyorcult" target="_blank" rel="noopener" aria-label="Instagram">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg>
-      </a>
+  <footer id="connect">
+    <div class="container">
+      <div class="footer-links">
+        <a
+          href="https://x.com/ArtDYOR"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="X"
+        >
+          <svg width="18" height="18" viewBox="0 0 24 24"
+            fill="currentColor" aria-hidden="true">
+            <path d="M18.244 2.25h3.308l-7.227 8.26
+            8.502 11.24H16.17l-5.214-6.817L4.99
+            21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713
+            6.231zm-1.161 17.52h1.833L7.084
+            4.126H5.117z"/>
+          </svg>
+        </a>
+
+        <a
+          href="https://instagram.com/dyorcult"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Instagram"
+        >
+          <svg width="18" height="18" viewBox="0 0 24 24"
+            fill="currentColor" aria-hidden="true">
+            <path d="M12 2.163c3.204 0 3.584.012
+            4.85.07 3.252.148 4.771 1.691
+            4.919 4.919.058 1.265.069 1.645.069
+            4.849 0 3.205-.012 3.584-.069
+            4.849-.149 3.225-1.664 4.771-4.919
+            4.919-1.266.058-1.644.07-4.85.07
+            -3.204 0-3.584-.012-4.849-.07
+            -3.26-.149-4.771-1.699-4.919-4.92
+            -.058-1.265-.07-1.644-.07-4.849
+            0-3.204.013-3.583.07-4.849
+            .149-3.227 1.664-4.771 4.919
+            -4.919C8.333.014 8.741 0 12 0zm0
+            5.838a6.162 6.162 0 100 12.324
+            6.162 6.162 0 000-12.324zM12
+            16a4 4 0 110-8 4 4 0 010 8zm6.406
+            -11.845a1.44 1.44 0 100 2.881
+            1.44 1.44 0 000-2.881z"/>
+          </svg>
+        </a>
+      </div>
+
+      <p>© <span id="year"></span> ArtDYOR · Dyorcult</p>
     </div>
-    <p>© <span id="year"></span> ArtDYOR · Dyorcult</p>
-  </div>
-</footer>
+  </footer>
 
   <script>
-    document.getElementById('year').textContent = new Date().getFullYear();
+  (() => {
+    "use strict";
+
+    // PERSONAL WALLET: no visitor wallet input or wallet switching.
+    const MY_WALLET =
+      "ARtC8hnL7MHrCbBkhuzxEyXbTf6QbjJkEuB1jXrSDyor";
+
+    // Official Solana Mobile SKR mint.
+    const SKR_MINT =
+      "SKRbvo6Gf7GondiT3BbTfuRDPqLWei4j2Qy2NPGZhW3";
+
+    const RPC = "https://api.mainnet-beta.solana.com";
+
+    const TOKEN_PROGRAMS = [
+      "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+      "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb"
+    ];
+
+    // Change this number to set your personal savings target.
+    const GOAL_SKR = 1000000;
+
+    const $ = (id) => document.getElementById(id);
+
+    const balanceEl = $("skr-balance");
+    const subtitleEl = $("skr-subtitle");
+    const liveLabel = $("skr-live-label");
+    const statusEl = $("skr-status");
+    const historyStatus = $("skr-history-status");
+    const transactionsEl = $("skr-transactions");
+    const progressText = $("skr-progress-text");
+    const progressFill = $("skr-progress-fill");
+    const progressBar = $("skr-progress-bar");
+
+    let latestRequest = 0;
+    let timer = null;
+
+    $("year").textContent = new Date().getFullYear();
+
+    function formatSKR(value) {
+      return new Intl.NumberFormat("en-US", {
+        maximumFractionDigits: 6
+      }).format(value);
+    }
+
+    function shortAddress(address) {
+      return address.slice(0, 5) + "…" + address.slice(-5);
+    }
+
+    async function rpc(method, params) {
+      const response = await fetch(RPC, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          jsonrpc: "2.0",
+          id: 1,
+          method,
+          params
+        })
+      });
+
+      if (!response.ok) {
+        throw new Error("Solana RPC HTTP " + response.status);
+      }
+
+      const json = await response.json();
+
+      if (json.error) {
+        throw new Error(json.error.message || "Solana RPC error");
+      }
+
+      return json.result;
+    }
+
+    async function getTokenAccounts() {
+      const responses = await Promise.all(
+        TOKEN_PROGRAMS.map((programId) =>
+          rpc("getTokenAccountsByOwner", [
+            MY_WALLET,
+            { programId },
+            { encoding: "jsonParsed", commitment: "confirmed" }
+          ])
+        )
+      );
+
+      const accounts = [];
+      let totalRaw = 0n;
+      let decimals = 6;
+
+      for (const result of responses) {
+        for (const item of result.value || []) {
+          const info = item.account.data.parsed.info;
+
+          if (info.mint !== SKR_MINT) continue;
+
+          accounts.push(item.pubkey);
+          totalRaw += BigInt(info.tokenAmount.amount);
+          decimals = info.tokenAmount.decimals;
+        }
+      }
+
+      return {
+        accounts,
+        balance: Number(totalRaw) / (10 ** decimals)
+      };
+    }
+
+    async function getActivity(tokenAccounts, requestNumber) {
+      // Query the owner and its SKR token accounts. Transfers can
+      // reference token accounts without referencing the owner address.
+      const addresses = [MY_WALLET, ...tokenAccounts].slice(0, 7);
+
+      const signatureLists = await Promise.all(
+        addresses.map((address) =>
+          rpc("getSignaturesForAddress", [
+            address,
+            { limit: 8, commitment: "confirmed" }
+          ])
+        )
+      );
+
+      const seen = new Set();
+      const signatures = [];
+
+      for (const list of signatureLists) {
+        for (const item of list || []) {
+          if (item.err || seen.has(item.signature)) continue;
+          seen.add(item.signature);
+          signatures.push(item);
+        }
+      }
+
+      signatures.sort(
+        (a, b) => (b.blockTime || 0) - (a.blockTime || 0)
+      );
+
+      // Limit RPC calls on the public endpoint.
+      const recent = signatures.slice(0, 8);
+
+      const results = await Promise.all(
+        recent.map(async (signatureInfo) => {
+          try {
+            const tx = await rpc("getTransaction", [
+              signatureInfo.signature,
+              {
+                encoding: "jsonParsed",
+                commitment: "confirmed",
+                maxSupportedTransactionVersion: 0
+              }
+            ]);
+
+            if (!tx || !tx.meta || tx.meta.err) return null;
+            if (requestNumber !== latestRequest) return null;
+
+            const pre = tx.meta.preTokenBalances || [];
+            const post = tx.meta.postTokenBalances || [];
+            const accounts = new Map();
+
+            for (const item of pre) {
+              if (item.mint !== SKR_MINT) continue;
+              if (item.owner && item.owner !== MY_WALLET) continue;
+
+              accounts.set(item.accountIndex, {
+                before: BigInt(item.uiTokenAmount.amount),
+                after: 0n,
+                decimals: item.uiTokenAmount.decimals
+              });
+            }
+
+            for (const item of post) {
+              if (item.mint !== SKR_MINT) continue;
+              if (item.owner && item.owner !== MY_WALLET) continue;
+
+              if (!accounts.has(item.accountIndex)) {
+                accounts.set(item.accountIndex, {
+                  before: 0n,
+                  after: 0n,
+                  decimals: item.uiTokenAmount.decimals
+                });
+              }
+
+              const record = accounts.get(item.accountIndex);
+              record.after = BigInt(item.uiTokenAmount.amount);
+              record.decimals = item.uiTokenAmount.decimals;
+            }
+
+            let rawDelta = 0n;
+            let decimals = 6;
+
+            for (const record of accounts.values()) {
+              rawDelta += record.after - record.before;
+              decimals = record.decimals;
+            }
+
+            if (rawDelta === 0n) return null;
+
+            return {
+              signature: signatureInfo.signature,
+              time: tx.blockTime || signatureInfo.blockTime,
+              delta: Number(rawDelta) / (10 ** decimals)
+            };
+          } catch (error) {
+            console.warn("Could not load a transaction", error);
+            return null;
+          }
+        })
+      );
+
+      return results
+        .filter(Boolean)
+        .sort((a, b) => (b.time || 0) - (a.time || 0));
+    }
+
+    function renderActivity(items) {
+      transactionsEl.replaceChildren();
+
+      if (!items.length) {
+        historyStatus.textContent =
+          "No recent SKR balance changes found in the transactions checked.";
+        return;
+      }
+
+      historyStatus.textContent =
+        "Recent detected balance changes. An incoming transfer is not necessarily a purchase.";
+
+      for (const item of items) {
+        const row = document.createElement("article");
+        row.className = "skr-transaction";
+
+        const details = document.createElement("div");
+        const title = document.createElement("strong");
+        const date = document.createElement("p");
+        const link = document.createElement("a");
+
+        title.textContent = item.delta > 0
+          ? "SKR received"
+          : "SKR sent";
+
+        date.textContent = item.time
+          ? new Date(item.time * 1000).toLocaleString()
+          : "Time unavailable";
+
+        link.href =
+          "https://solscan.io/tx/" +
+          encodeURIComponent(item.signature);
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.textContent = "View transaction ↗";
+
+        details.append(title, date, link);
+
+        const amount = document.createElement("div");
+        amount.className = "skr-transaction-amount";
+        amount.textContent =
+          (item.delta > 0 ? "+" : "−") +
+          formatSKR(Math.abs(item.delta)) + " SKR";
+
+        row.append(details, amount);
+        transactionsEl.append(row);
+      }
+    }
+
+    function renderGoal(balance) {
+      const percentage = GOAL_SKR > 0
+        ? Math.min((balance / GOAL_SKR) * 100, 100)
+        : 0;
+
+      progressText.textContent =
+        formatSKR(balance) + " / " + formatSKR(GOAL_SKR) + " SKR";
+
+      progressFill.style.width = percentage + "%";
+      progressBar.setAttribute(
+        "aria-valuenow",
+        String(Math.round(percentage))
+      );
+      progressBar.setAttribute(
+        "aria-valuetext",
+        percentage.toFixed(2) + "% of savings goal"
+      );
+    }
+
+    async function refresh() {
+      const requestNumber = ++latestRequest;
+
+      liveLabel.textContent = "UPDATING";
+      statusEl.textContent = "Fetching your public Solana data…";
+
+      try {
+        const accountData = await getTokenAccounts();
+
+        if (requestNumber !== latestRequest) return;
+
+        balanceEl.textContent = formatSKR(accountData.balance) + " SKR";
+        subtitleEl.textContent =
+          "Wallet " + shortAddress(MY_WALLET);
+        renderGoal(accountData.balance);
+
+        const activity = await getActivity(
+          accountData.accounts,
+          requestNumber
+        );
+
+        if (requestNumber !== latestRequest) return;
+
+        renderActivity(activity);
+
+        liveLabel.textContent = "LIVE";
+        statusEl.textContent =
+          "Last updated " + new Date().toLocaleTimeString() +
+          ". Refreshes every 60 seconds.";
+
+      } catch (error) {
+        console.error("SKR tracker error:", error);
+
+        if (requestNumber !== latestRequest) return;
+
+        liveLabel.textContent = "RETRY NEEDED";
+        statusEl.textContent =
+          "Could not fetch live data. The public Solana RPC may be busy or rate-limited. Try again later.";
+        historyStatus.textContent =
+          "Activity could not be refreshed. Previously displayed data may be out of date.";
+      }
+    }
+
+    refresh();
+
+    timer = setInterval(refresh, 60000);
+
+    // Avoid unnecessary polling while the page is in the background.
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) {
+        clearInterval(timer);
+      } else {
+        refresh();
+        clearInterval(timer);
+        timer = setInterval(refresh, 60000);
+      }
+    });
+  })();
   </script>
 </body>
 </html>
