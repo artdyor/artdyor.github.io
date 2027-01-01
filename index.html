@@ -214,7 +214,45 @@
     const SKR_MINT =
       "SKRbvo6Gf7GondiT3BbTfuRDPqLWei4j2Qy2NPGZhW3";
 
-    const RPC = "https://api.mainnet-beta.solana.com";
+    const RPC_URLS = [
+  "https://api.mainnet-beta.solana.com",
+  "https://solana-rpc.publicnode.com"
+];
+
+async function rpcRequest(method, params) {
+  let lastError;
+
+  for (const url of RPC_URLS) {
+    try {
+      const response = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          jsonrpc: "2.0",
+          id: 1,
+          method,
+          params
+        })
+      });
+
+      if (!response.ok) {
+        throw new Error(`RPC HTTP ${response.status}`);
+      }
+
+      const data = await response.json();
+
+      if (data.error) {
+        throw new Error(data.error.message || "RPC request failed");
+      }
+
+      return data.result;
+    } catch (error) {
+      lastError = error;
+    }
+  }
+
+  throw lastError || new Error("All Solana RPC endpoints failed");
+}
 
     const TOKEN_PROGRAMS = [
       "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
