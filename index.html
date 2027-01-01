@@ -677,6 +677,18 @@ function nearestCandlePrice(timestamp){
 
 // Detect SKR increases where the wallet also spent SOL or USDC.
 
+function ownerTokenAmount(balances, mint, owner) {
+  return (balances || []).reduce((sum, balance) => {
+    if (balance.mint !== mint || balance.owner !== owner) {
+      return sum;
+    }
+
+    const amount = balance.uiTokenAmount;
+    return sum + Number(
+      amount?.uiAmountString ?? amount?.uiAmount ?? 0
+    );
+  }, 0);
+}
 
  // Values based on the selected candle interval are estimates, not exact trade receipts.
 async function inspectSignature(info){
