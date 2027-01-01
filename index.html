@@ -367,18 +367,6 @@ async function getPool() {
   return chartPool;
 }
 
-  chartPool=pools[0];
-  return chartPool;
- })();
-
- try{
-  return await poolPromise;
- }finally{
-  poolPromise=null;
- }
-}
-
-
 async function fetchTokenMarket() {
   const priceEl = $("currentSkrPrice");
   const capEl = $("skrMarketCap");
