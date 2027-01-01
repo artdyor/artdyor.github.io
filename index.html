@@ -354,34 +354,18 @@ async function fetchBalances(){
 }
 
 // Select a SKR pool, preferring a USDC quote pool and then liquidity.
-async function getPool(){
- if(chartPool)return chartPool;
- if(poolPromise)return poolPromise;
+async function getPool() {
+  // Fixed to the main Orca SKR / USDC pool.
+  // This prevents GeckoTerminal from selecting an unintended pool.
+  chartPool = {
+    address: "VY1ZQXjqBwvuWgVfTfhqanJe96GGoQrX7xZZDrWPGiT",
+    name: "Orca SKR / USDC",
+    base: SKR_MINT,
+    quote: USDC_MINT
+  };
 
- poolPromise=(async()=>{
-  const json=await apiJson(
-   `${GECKO}/networks/solana/tokens/${SKR_MINT}/pools?page=1`
-  );
-
-  const pools=(json.data||[]).map(item=>{
-   const a=item.attributes||{};
-   return{
-    address:a.address,
-    name:a.name||"",
-    liquidity:Number(a.reserve_in_usd||0),
-    base:a.base_token_address||"",
-    quote:a.quote_token_address||""
-   };
-  });
-
-  pools.sort((a,b)=>
-   ((b.quote===USDC_MINT)-(a.quote===USDC_MINT))||
-   (b.liquidity-a.liquidity)
-  );
-
-  if(!pools.length||!pools[0].address){
-   throw new Error("No SKR market pool returned.");
-  }
+  return chartPool;
+}
 
   chartPool=pools[0];
   return chartPool;
