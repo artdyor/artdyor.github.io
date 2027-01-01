@@ -288,10 +288,29 @@ async function rpc(method,params){
  throw lastError||new Error("All RPC endpoints failed");
 }
 
-async function apiJson(url){
- const response=await fetch(url,{headers:{accept:"application/json"}});
- if(!response.ok)throw new Error("Market API HTTP "+response.status);
- return response.json();
+async function apiJson(url) {
+  const WORKER_URL = "https://artdyor-skr-api.dyorcult.workers.dev/";
+
+  const geckoBase = "https://api.geckoterminal.com";
+
+  if (!url.startsWith(geckoBase)) {
+    throw new Error("Unexpected market API URL");
+  }
+
+  const path = url.slice(geckoBase.length);
+
+  const proxyUrl =
+    WORKER_URL + "?path=" + encodeURIComponent(path);
+
+  const response = await fetch(proxyUrl, {
+    headers: { accept: "application/json" }
+  });
+
+  if (!response.ok) {
+    throw new Error("Market API HTTP " + response.status);
+  }
+
+  return response.json();
 }
 
 // Read native SOL and SKR token accounts from both supported token programs.
