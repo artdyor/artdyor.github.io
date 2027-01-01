@@ -658,6 +658,22 @@ async function fetchCandles(days){
  return candles;
 }
 
+function nearestCandlePrice(timestamp){
+ if(!chartCandles.length)return null;
+
+ let nearest=chartCandles[0];
+ let distance=Math.abs(nearest.time-timestamp);
+
+ for(const c of chartCandles){
+  const d=Math.abs(c.time-timestamp);
+  if(d<distance){
+   nearest=c;
+   distance=d;
+  }
+ }
+
+ return distance<=36*3600?nearest.close:null;
+}
 
 // Detect SKR increases where the wallet also spent SOL or USDC.
 // Values based on daily candles are estimates, not exact trade receipts.
