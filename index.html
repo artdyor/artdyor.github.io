@@ -1155,6 +1155,25 @@ $("chartPeriod").addEventListener("change",async()=>{
  }
 });
 
+$("chartInterval").addEventListener("change",async()=>{
+ try{
+  await fetchCandles($("chartPeriod").value);
+  drawChart();
+
+  $("chartNote").textContent =
+   "MEXC "+$("chartInterval").selectedOptions[0].text+
+   " candles loaded. Purchase values are estimates.";
+
+  errorBox("chartError","");
+ }catch(e){
+  console.error("Interval change failed:",e);
+  errorBox(
+   "chartError",
+   "Could not load that candle interval. Try another interval or press Refresh."
+  );
+ }
+});
+
 window.addEventListener("resize",drawChart);
 
 refreshAll();
