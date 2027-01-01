@@ -955,10 +955,9 @@ async function refreshAll(){
 
   if(chartCandles.length){
    errorBox("chartError","");
-   $("chartNote").textContent=
-    `Price data: GeckoTerminal. Pool: $("chartNote").textContent =
-  "Price data: GeckoTerminal. Pool: Orca SKR / USDC. " +
-  "Daily candles and acquisition values are estimates.";
+   $("chartNote").textContent =
+    "Price data: GeckoTerminal. Pool: Orca SKR / USDC. " +
+    "Daily candles and acquisition values are estimates.";
   }else{
    $("chartNote").textContent="Market price history unavailable.";
    errorBox("chartError","Could not load SKR price history. Try again later.");
