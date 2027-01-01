@@ -292,17 +292,30 @@ async function rpc(method,params){
  throw lastError||new Error("All RPC endpoints failed");
 }
 
+
 async function apiJson(url) {
   const WORKER_URL = "https://artdyor-skr-api.dyorcult.workers.dev/";
-
   const geckoBase = "https://api.geckoterminal.com";
 
+  // Allow MEXC requests through the same Cloudflare Worker.
+  if (url.startsWith(WORKER_URL)) {
+    const response = await fetch(url, {
+      headers: { accept: "application/json" }
+    });
+
+    if (!response.ok) {
+      throw new Error("Market API HTTP " + response.status);
+    }
+
+    return response.json();
+  }
+
+  // Preserve existing GeckoTerminal proxy behavior.
   if (!url.startsWith(geckoBase)) {
     throw new Error("Unexpected market API URL");
   }
 
   const path = url.slice(geckoBase.length);
-
   const proxyUrl =
     WORKER_URL + "?path=" + encodeURIComponent(path);
 
