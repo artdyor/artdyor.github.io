@@ -92,16 +92,19 @@ async function fetchBalances(){
 }
 
 // Pick a SKR pool; prefer USDC quote pools, otherwise the most liquid pool.
-async function getPool(){
- if(chartPool)return chartPool;if(poolPromise)return poolPromise;
- poolPromise=(async()=>{
-  const json=await apiJson(`${GECKO}/networks/solana/tokens/${SKR_MINT}/pools?page=1`);
-  const pools=(json.data||[]).map(item=>{const a=item.attributes||{};return{address:a.address,name:a.name||"",liquidity:Number(a.reserve_in_usd||0),base:a.base_token_address||"",quote:a.quote_token_address||""}});
-  pools.sort((a,b)=>((b.quote===USDC_MINT)-(a.quote===USDC_MINT))||(b.liquidity-a.liquidity));
-  if(!pools.length||!pools[0].address)throw new Error("No SKR market pool returned.");chartPool=pools[0];return chartPool;
- })();try{return await poolPromise}finally{poolPromise=null}
-}
+async function apiJson(url) {
+  const response = await fetch(url, {
+    headers: {
+      accept: "application/json;version=20230203"
+    }
+  });
 
+  if (!response.ok) {
+    throw new Error(`Market API HTTP ${response.status}: ${url}`);
+  }
+
+  return response.json();
+}
 // Current price and market cap are fetched separately from historical candles.
 async function fetchTokenMarket(){
  const priceEl=$("currentSkrPrice"),capEl=$("skrMarketCap"),priceNote=$("priceUpdatedNote"),capNote=$("marketCapNote");
