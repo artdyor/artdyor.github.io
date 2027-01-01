@@ -4,581 +4,1124 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ArtDYOR — Dyorcult</title>
-  <meta name="description" content="ArtDYOR is an independent Solana developer building under the Dyorcult brand. Focused on non-custodial, mobile-first tools and personal SKR savings tracking.">
-  <meta name="theme-color" content="#0b0e0d">
+  <meta name="theme-color" content="#08090c">
+  <meta name="description" content="ArtDYOR — personal Solana and SKR savings tracker.">
+  <title>ArtDYOR | SKR Tracker</title>
 
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="styles.css">
+  <style>
+    :root {
+      --bg: #08090c;
+      --panel: #111319;
+      --panel-2: #171a22;
+      --text: #f4f5f7;
+      --muted: #9298a6;
+      --accent: #b8ff65;
+      --border: rgba(255,255,255,.09);
+      --danger: #ff8888;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system,
+        BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.6;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      font: inherit;
+    }
+
+    .container {
+      width: min(1100px, calc(100% - 40px));
+      margin: 0 auto;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: rgba(8,9,12,.88);
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(16px);
+    }
+
+    .nav {
+      min-height: 72px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .brand {
+      font-size: 19px;
+      font-weight: 900;
+      letter-spacing: -.7px;
+    }
+
+    .brand span {
+      color: var(--accent);
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 25px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .nav-links a:hover {
+      color: var(--accent);
+    }
+
+    .hero {
+      position: relative;
+      min-height: 390px;
+      display: flex;
+      align-items: center;
+      overflow: hidden;
+      border-bottom: 1px solid var(--border);
+      background:
+        linear-gradient(90deg, rgba(8,9,12,.97), rgba(8,9,12,.55)),
+        url("dyorcult-hero-bg.jpg") center/cover no-repeat,
+        var(--bg);
+    }
+
+    .hero-content {
+      padding-top: 70px;
+      padding-bottom: 70px;
+    }
+
+    .eyebrow {
+      color: var(--accent);
+      text-transform: uppercase;
+      font-size: 11px;
+      letter-spacing: 2.6px;
+      font-weight: 800;
+    }
+
+    h1 {
+      font-size: clamp(48px, 9vw, 92px);
+      line-height: .98;
+      letter-spacing: -5px;
+      margin: 18px 0;
+      font-weight: 950;
+    }
+
+    .hero p {
+      color: #b7bdc9;
+      max-width: 480px;
+      margin: 0;
+      font-size: 16px;
+    }
+
+    .hero-tag {
+      display: inline-block;
+      margin-top: 28px;
+      padding: 8px 13px;
+      border: 1px solid rgba(184,255,101,.3);
+      border-radius: 5px;
+      color: var(--accent);
+      font-size: 11px;
+      letter-spacing: 1.5px;
+      font-weight: 800;
+    }
+
+    section {
+      padding: 76px 0;
+      scroll-margin-top: 80px;
+    }
+
+    .section-heading {
+      margin-bottom: 28px;
+    }
+
+    .section-heading h2 {
+      font-size: clamp(29px, 5vw, 42px);
+      line-height: 1.1;
+      letter-spacing: -1.5px;
+      margin: 8px 0 10px;
+    }
+
+    .section-heading p {
+      color: var(--muted);
+      max-width: 580px;
+      margin: 0;
+      font-size: 14px;
+    }
+
+    .tracker {
+      background:
+        radial-gradient(ellipse at 85% 0%, rgba(184,255,101,.07), transparent 40%),
+        var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: clamp(20px, 4vw, 36px);
+    }
+
+    .tracker-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 18px;
+      margin-bottom: 26px;
+    }
+
+    .tracker-top h3 {
+      font-size: 20px;
+      margin: 0 0 5px;
+      letter-spacing: -.5px;
+    }
+
+    .tracker-top p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .live-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid var(--border);
+      border-radius: 30px;
+      padding: 6px 10px;
+      font-size: 11px;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--muted);
+    }
+
+    .status-dot.online {
+      background: var(--accent);
+      box-shadow: 0 0 9px rgba(184,255,101,.45);
+    }
+
+    .status-dot.offline {
+      background: var(--danger);
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .stat-card {
+      background: rgba(255,255,255,.025);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 22px;
+      min-width: 0;
+    }
+
+    .stat-label {
+      color: var(--muted);
+      font-size: 12px;
+      margin-bottom: 12px;
+    }
+
+    .stat-value {
+      font-size: clamp(25px, 5vw, 40px);
+      font-weight: 850;
+      line-height: 1.2;
+      letter-spacing: -1.5px;
+      overflow-wrap: anywhere;
+    }
+
+    .stat-value .unit {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--muted);
+      letter-spacing: 0;
+    }
+
+    .stat-note {
+      margin-top: 9px;
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .goal-card {
+      margin-top: 14px;
+      padding: 24px;
+      border: 1px solid rgba(184,255,101,.2);
+      border-radius: 11px;
+      background: rgba(184,255,101,.035);
+    }
+
+    .goal-top {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 15px;
+    }
+
+    .goal-title {
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    .goal-subtitle {
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 3px;
+    }
+
+    .goal-percent {
+      color: var(--accent);
+      font-size: 22px;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      overflow: hidden;
+      border-radius: 20px;
+      background: rgba(255,255,255,.09);
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      border-radius: inherit;
+      transition: width .5s ease;
+    }
+
+    .goal-bottom {
+      display: flex;
+      justify-content: space-between;
+      gap: 15px;
+      margin-top: 12px;
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .activity {
+      margin-top: 25px;
+    }
+
+    .activity-heading {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .activity-heading h4 {
+      margin: 0;
+      font-size: 14px;
+    }
+
+    .activity-heading span {
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .activity-list {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .activity-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .activity-row:last-child {
+      border-bottom: 0;
+    }
+
+    .activity-name {
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .activity-date {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .activity-result {
+      text-align: right;
+      font-size: 11px;
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+
+    .empty-activity {
+      padding: 20px;
+      color: var(--muted);
+      font-size: 12px;
+      text-align: center;
+    }
+
+    .tracker-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 20px;
+    }
+
+    .updated {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .refresh-button {
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      border-radius: 7px;
+      padding: 9px 14px;
+      font-size: 12px;
+      font-weight: 750;
+    }
+
+    .refresh-button:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .refresh-button:disabled {
+      opacity: .5;
+      cursor: wait;
+    }
+
+    .error-message {
+      display: none;
+      margin-top: 16px;
+      padding: 13px 15px;
+      border: 1px solid rgba(255,136,136,.2);
+      border-radius: 8px;
+      background: rgba(255,136,136,.04);
+      color: #ffaaaa;
+      font-size: 12px;
+    }
+
+    .error-message.visible {
+      display: block;
+    }
+
+    .about-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .about-card {
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      background: var(--panel);
+      padding: 22px;
+    }
+
+    .about-card .number {
+      font-size: 11px;
+      color: var(--accent);
+      letter-spacing: 1px;
+      font-weight: 800;
+    }
+
+    .about-card h3 {
+      font-size: 17px;
+      margin: 14px 0 8px;
+    }
+
+    .about-card p {
+      font-size: 12px;
+      color: var(--muted);
+      margin: 0;
+    }
+
+    footer {
+      padding: 26px 0;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .footer-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .footer-brand {
+      color: var(--text);
+      font-weight: 850;
+      letter-spacing: -.3px;
+    }
+
+    @media (max-width: 650px) {
+      .container {
+        width: min(100% - 28px, 1100px);
+      }
+
+      .nav {
+        min-height: 62px;
+      }
+
+      .nav-links {
+        gap: 13px;
+        font-size: 11px;
+      }
+
+      .hero {
+        min-height: 340px;
+        background:
+          linear-gradient(90deg, rgba(8,9,12,.93), rgba(8,9,12,.64)),
+          url("dyorcult-hero-mobile.jpg") center/cover no-repeat,
+          var(--bg);
+      }
+
+      h1 {
+        letter-spacing: -3px;
+      }
+
+      section {
+        padding: 55px 0;
+      }
+
+      .stats-grid {
+        gap: 9px;
+      }
+
+      .stat-card {
+        padding: 15px;
+      }
+
+      .tracker-top {
+        flex-direction: column;
+      }
+
+      .goal-card {
+        padding: 17px;
+      }
+
+      .about-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+
+      *,
+      *::before,
+      *::after {
+        transition-duration: .01ms !important;
+      }
+    }
+  </style>
 </head>
 
 <body>
   <header>
-    <nav>
-      <div class="logo">DYORCULT</div>
-      <div class="nav-links">
+    <div class="container nav">
+      <a class="brand" href="#home">Art<span>DYOR</span></a>
+
+      <nav class="nav-links" aria-label="Main navigation">
+        <a href="#home">Home</a>
+        <a href="#tracker">SKR Tracker</a>
         <a href="#about">About</a>
-        <a href="#skr-portfolio">SKR Savings</a>
-        <a href="#connect">Connect</a>
-      </div>
-    </nav>
+      </nav>
+    </div>
   </header>
 
   <main>
-    <section class="hero">
-      <div class="container">
-        <p class="eyebrow">Independent Developer</p>
+    <section class="hero" id="home">
+      <div class="container hero-content">
+        <div class="eyebrow">Independent Solana Publisher</div>
         <h1>ArtDYOR</h1>
-        <p class="tagline">There is no second best</p>
+        <p>There is no second best.</p>
+        <div class="hero-tag">DYORCULT · SOLANA · SEeker</div>
       </div>
     </section>
 
-    <section id="about" class="section">
-      <div class="container narrow">
-        <h2>About</h2>
-        <p class="lead">
-          Independent Solana Mobile developer building and creating
-          non-custodial dApps for the Solana Seeker ecosystem with a
-          focus on self-custody, simplicity, and practical utility.
-        </p>
-
-        <div class="stats">
-          <div class="stat">
-            <span class="stat-number">Solana</span>
-            <span class="stat-label">Mobile</span>
-          </div>
-          <div class="stat">
-            <span class="stat-number">100%</span>
-            <span class="stat-label">Non-custodial</span>
-          </div>
-          <div class="stat">
-            <span class="stat-number">Seeker</span>
-            <span class="stat-label">Focused</span>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Personal SKR savings tracker -->
-    <section id="skr-portfolio" class="section">
-      <div class="container narrow">
-        <p class="eyebrow">PERSONAL ON-CHAIN TRACKER</p>
-        <h2>My SKR Savings</h2>
-        <p class="lead">
-          Every token counts. Tracking my SKR holdings on Solana.
-        </p>
-
-        <div class="skr-card">
-          <div class="skr-card-header">
-            <span class="skr-label">TOTAL SKR HELD</span>
-            <span class="skr-live-indicator">
-              <span class="skr-live-dot"></span>
-              <span id="skr-live-label">CONNECTING</span>
-            </span>
-          </div>
-
-          <div id="skr-balance" class="skr-balance">Loading…</div>
-
-          <p id="skr-subtitle" class="skr-value">
-            Reading your public on-chain balance
+    <section id="tracker">
+      <div class="container">
+        <div class="section-heading">
+          <div class="eyebrow">Personal dashboard</div>
+          <h2>My SKR Journey</h2>
+          <p>
+            Tracking my own SKR savings on Solana. One wallet, one target,
+            and a million SKR to work toward.
           </p>
+        </div>
 
-          <div class="skr-progress-section">
-            <div class="skr-progress-heading">
-              <span class="skr-label">SAVINGS GOAL</span>
-              <span id="skr-progress-text">Set in code</span>
+        <div class="tracker">
+          <div class="tracker-top">
+            <div>
+              <h3>My Savings Tracker</h3>
+              <p>Live on-chain balances for my personal wallet.</p>
             </div>
+
+            <div class="live-status" aria-live="polite">
+              <span class="status-dot" id="statusDot"></span>
+              <span id="statusText">Connecting...</span>
+            </div>
+          </div>
+
+          <div class="stats-grid">
+            <div class="stat-card">
+              <div class="stat-label">Total SKR Saved</div>
+              <div class="stat-value">
+                <span id="skrBalance">—</span>
+                <span class="unit">SKR</span>
+              </div>
+              <div class="stat-note">Current available token balance</div>
+            </div>
+
+            <div class="stat-card">
+              <div class="stat-label">SOL Balance</div>
+              <div class="stat-value">
+                <span id="solBalance">—</span>
+                <span class="unit">SOL</span>
+              </div>
+              <div class="stat-note">Native SOL in the wallet</div>
+            </div>
+          </div>
+
+          <div class="goal-card">
+            <div class="goal-top">
+              <div>
+                <div class="goal-title">My SKR Goal</div>
+                <div class="goal-subtitle">
+                  Keep stacking until the target is reached.
+                </div>
+              </div>
+              <div class="goal-percent" id="goalPercent">0%</div>
+            </div>
+
             <div
-              class="skr-progress-track"
+              class="progress-track"
+              id="progressTrack"
               role="progressbar"
-              aria-label="SKR savings goal progress"
+              aria-label="Progress toward SKR savings goal"
               aria-valuemin="0"
               aria-valuemax="100"
               aria-valuenow="0"
-              id="skr-progress-bar"
             >
-              <div id="skr-progress-fill" class="skr-progress-fill"></div>
+              <div class="progress-fill" id="progressFill"></div>
+            </div>
+
+            <div class="goal-bottom">
+              <span id="goalCurrent">0 SKR saved</span>
+              <span>Goal: 1,000,000 SKR</span>
             </div>
           </div>
 
-          <div class="skr-card-divider"></div>
-
-          <div class="skr-details">
-            <div>
-              <span class="skr-label">TOKEN</span>
-              <strong>Solana Mobile SKR</strong>
+          <div class="activity">
+            <div class="activity-heading">
+              <h4>Recent Wallet Activity</h4>
+              <span>Latest signatures</span>
             </div>
-            <div>
-              <span class="skr-label">NETWORK</span>
-              <strong>Solana Mainnet</strong>
+
+            <div class="activity-list" id="activityList" aria-live="polite">
+              <div class="empty-activity">Loading activity...</div>
             </div>
           </div>
 
-          <p id="skr-status" class="skr-status" role="status">
-            Connecting to Solana…
-          </p>
+          <div class="error-message" id="errorMessage" role="status"></div>
 
-            <a
-              href="https://solanamobile.com/skr"
-              target="_blank"
-              rel="noopener noreferrer"
-            >Official SKR ↗</a>
+          <div class="tracker-footer">
+            <div class="updated" id="lastUpdated">
+              Waiting for live data...
+            </div>
+            <button class="refresh-button" id="refreshButton" type="button">
+              ↻ Refresh
+            </button>
           </div>
         </div>
+      </div>
+    </section>
 
-        <div class="skr-history">
-          <div class="skr-history-heading">
-            <h3>Recent SKR Activity</h3>
-            <span class="skr-label">ON-CHAIN</span>
-          </div>
-
-          <p id="skr-history-status" class="skr-status">
-            Loading recent activity…
+    <section id="about">
+      <div class="container">
+        <div class="section-heading">
+          <div class="eyebrow">The mission</div>
+          <h2>Research. Focus. Build.</h2>
+          <p>
+            An independent publisher focused on the Solana ecosystem
+            and the long-term journey of building a personal SKR position.
           </p>
-          <div id="skr-transactions"></div>
         </div>
 
-        <p class="skr-disclaimer">
-          Public blockchain data. Incoming transfers are not necessarily
-          purchases. Balance shown reflects SKR in token accounts owned
-          by this wallet and does not include separately staked tokens.
-        </p>
+        <div class="about-grid">
+          <div class="about-card">
+            <div class="number">01 / ECOSYSTEM</div>
+            <h3>Solana</h3>
+            <p>Following the ecosystem and its evolving community.</p>
+          </div>
+
+          <div class="about-card">
+            <div class="number">02 / FOCUS</div>
+            <h3>Mobile</h3>
+            <p>Keeping an eye on Solana Mobile and its SKR token.</p>
+          </div>
+
+          <div class="about-card">
+            <div class="number">03 / TARGET</div>
+            <h3>1M SKR</h3>
+            <p>A personal savings milestone tracked on-chain.</p>
+          </div>
+        </div>
       </div>
     </section>
   </main>
 
-  <footer id="connect">
-    <div class="container">
-      <div class="footer-links">
-        <a
-          href="https://x.com/ArtDYOR"
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label="X"
-        >
-          <svg width="18" height="18" viewBox="0 0 24 24"
-            fill="currentColor" aria-hidden="true">
-            <path d="M18.244 2.25h3.308l-7.227 8.26
-            8.502 11.24H16.17l-5.214-6.817L4.99
-            21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713
-            6.231zm-1.161 17.52h1.833L7.084
-            4.126H5.117z"/>
-          </svg>
-        </a>
-
-        <a
-          href="https://instagram.com/dyorcult"
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label="Instagram"
-        >
-          <svg width="18" height="18" viewBox="0 0 24 24"
-            fill="currentColor" aria-hidden="true">
-            <path d="M12 2.163c3.204 0 3.584.012
-            4.85.07 3.252.148 4.771 1.691
-            4.919 4.919.058 1.265.069 1.645.069
-            4.849 0 3.205-.012 3.584-.069
-            4.849-.149 3.225-1.664 4.771-4.919
-            4.919-1.266.058-1.644.07-4.85.07
-            -3.204 0-3.584-.012-4.849-.07
-            -3.26-.149-4.771-1.699-4.919-4.92
-            -.058-1.265-.07-1.644-.07-4.849
-            0-3.204.013-3.583.07-4.849
-            .149-3.227 1.664-4.771 4.919
-            -4.919C8.333.014 8.741 0 12 0zm0
-            5.838a6.162 6.162 0 100 12.324
-            6.162 6.162 0 000-12.324zM12
-            16a4 4 0 110-8 4 4 0 010 8zm6.406
-            -11.845a1.44 1.44 0 100 2.881
-            1.44 1.44 0 000-2.881z"/>
-          </svg>
-        </a>
-      </div>
-
-      <p>© <span id="year"></span> ArtDYOR · Dyorcult</p>
+  <footer>
+    <div class="container footer-inner">
+      <div class="footer-brand">ArtDYOR</div>
+      <div>There is no second best.</div>
+      <div>Personal tracker · Not financial advice</div>
     </div>
   </footer>
 
   <script>
-  (() => {
     "use strict";
 
-    // PERSONAL WALLET: no visitor wallet input or wallet switching.
+    // ==========================================
+    // PERSONAL WALLET SETTINGS
+    // ==========================================
+
     const MY_WALLET =
       "ARtC8hnL7MHrCbBkhuzxEyXbTf6QbjJkEuB1jXrSDyor";
 
-    // Official Solana Mobile SKR mint.
     const SKR_MINT =
       "SKRbvo6Gf7GondiT3BbTfuRDPqLWei4j2Qy2NPGZhW3";
 
+    const GOAL_SKR = 1_000_000;
+    const REFRESH_INTERVAL_MS = 60_000;
+
+    // Try the next endpoint if one is unavailable or rate-limited.
     const RPC_URLS = [
-  "https://api.mainnet-beta.solana.com",
-  "https://solana-rpc.publicnode.com"
-];
-
-async function rpcRequest(method, params) {
-  let lastError;
-
-  for (const url of RPC_URLS) {
-    try {
-      const response = await fetch(url, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          jsonrpc: "2.0",
-          id: 1,
-          method,
-          params
-        })
-      });
-
-      if (!response.ok) {
-        throw new Error(`RPC HTTP ${response.status}`);
-      }
-
-      const data = await response.json();
-
-      if (data.error) {
-        throw new Error(data.error.message || "RPC request failed");
-      }
-
-      return data.result;
-    } catch (error) {
-      lastError = error;
-    }
-  }
-
-  throw lastError || new Error("All Solana RPC endpoints failed");
-}
-
-    const TOKEN_PROGRAMS = [
-      "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
-      "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb"
+      "https://api.mainnet-beta.solana.com",
+      "https://solana-rpc.publicnode.com"
     ];
 
-    // Change this number to set your personal savings target.
-    const GOAL_SKR = 1000000;
+    let isRefreshing = false;
+    let nextRpcId = 1;
 
-    const $ = (id) => document.getElementById(id);
+    // ==========================================
+    // SOLANA RPC WITH FALLBACK
+    // ==========================================
 
-    const balanceEl = $("skr-balance");
-    const subtitleEl = $("skr-subtitle");
-    const liveLabel = $("skr-live-label");
-    const statusEl = $("skr-status");
-    const historyStatus = $("skr-history-status");
-    const transactionsEl = $("skr-transactions");
-    const progressText = $("skr-progress-text");
-    const progressFill = $("skr-progress-fill");
-    const progressBar = $("skr-progress-bar");
+    async function rpcRequest(method, params) {
+      let lastError = null;
 
-    let latestRequest = 0;
-    let timer = null;
+      for (const url of RPC_URLS) {
+        try {
+          const controller = new AbortController();
 
-    $("year").textContent = new Date().getFullYear();
+          const timeout = setTimeout(() => {
+            controller.abort();
+          }, 12_000);
 
-    function formatSKR(value) {
+          let response;
+
+          try {
+            response = await fetch(url, {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json"
+              },
+              body: JSON.stringify({
+                jsonrpc: "2.0",
+                id: nextRpcId++,
+                method,
+                params
+              }),
+              signal: controller.signal
+            });
+          } finally {
+            clearTimeout(timeout);
+          }
+
+          if (!response.ok) {
+            throw new Error(`RPC returned HTTP ${response.status}`);
+          }
+
+          const data = await response.json();
+
+          if (data.error) {
+            throw new Error(
+              data.error.message || "Solana RPC returned an error"
+            );
+          }
+
+          if (!("result" in data)) {
+            throw new Error("Invalid response from Solana RPC");
+          }
+
+          return data.result;
+        } catch (error) {
+          lastError = error;
+          console.warn(`RPC endpoint failed: ${url}`, error);
+        }
+      }
+
+      throw lastError || new Error("All RPC endpoints failed");
+    }
+
+    // ==========================================
+    // FETCH SOL BALANCE
+    // ==========================================
+
+    async function fetchSolBalance() {
+      const result = await rpcRequest("getBalance", [
+        MY_WALLET,
+        { commitment: "confirmed" }
+      ]);
+
+      return result.value / 1_000_000_000;
+    }
+
+    // ==========================================
+    // FETCH SKR TOKEN BALANCE
+    // ==========================================
+
+    async function fetchSkrBalance() {
+      const result = await rpcRequest("getTokenAccountsByOwner", [
+        MY_WALLET,
+        { mint: SKR_MINT },
+        { encoding: "jsonParsed", commitment: "confirmed" }
+      ]);
+
+      let total = 0;
+
+      for (const account of result.value || []) {
+        const tokenAmount =
+          account.account?.data?.parsed?.info?.tokenAmount;
+
+        if (tokenAmount) {
+          // Use the integer amount to avoid unnecessary floating-point
+          // rounding when summing token accounts.
+          const rawAmount = BigInt(tokenAmount.amount || "0");
+          const decimals = Number(tokenAmount.decimals || 0);
+
+          total += Number(rawAmount) / Math.pow(10, decimals);
+        }
+      }
+
+      return total;
+    }
+
+    // ==========================================
+    // FETCH RECENT WALLET SIGNATURES
+    // ==========================================
+
+    async function fetchRecentActivity() {
+      return await rpcRequest("getSignaturesForAddress", [
+        MY_WALLET,
+        {
+          limit: 5,
+          commitment: "confirmed"
+        }
+      ]);
+    }
+
+    // ==========================================
+    // FORMAT NUMBERS
+    // ==========================================
+
+    function formatNumber(value, maxDecimals = 4) {
       return new Intl.NumberFormat("en-US", {
-        maximumFractionDigits: 6
+        maximumFractionDigits: maxDecimals
       }).format(value);
     }
 
-    function shortAddress(address) {
-      return address.slice(0, 5) + "…" + address.slice(-5);
+    function formatDate(unixSeconds) {
+      if (!unixSeconds) {
+        return "Date unavailable";
+      }
+
+      return new Date(unixSeconds * 1000).toLocaleString([], {
+        month: "short",
+        day: "numeric",
+        year: "numeric",
+        hour: "numeric",
+        minute: "2-digit"
+      });
     }
 
-    async function rpc(method, params) {
-      const response = await fetch(RPC, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          jsonrpc: "2.0",
-          id: 1,
-          method,
-          params
-        })
+    // ==========================================
+    // UPDATE THE INTERFACE
+    // ==========================================
+
+    function setStatus(status, message) {
+      const dot = document.getElementById("statusDot");
+      const text = document.getElementById("statusText");
+
+      dot.className = "status-dot";
+
+      if (status === "online") {
+        dot.classList.add("online");
+      } else if (status === "offline") {
+        dot.classList.add("offline");
+      }
+
+      text.textContent = message;
+    }
+
+    function showError(message) {
+      const box = document.getElementById("errorMessage");
+
+      box.textContent = message;
+      box.classList.add("visible");
+    }
+
+    function hideError() {
+      const box = document.getElementById("errorMessage");
+
+      box.textContent = "";
+      box.classList.remove("visible");
+    }
+
+    function updateBalances(skr, sol) {
+      document.getElementById("skrBalance").textContent =
+        formatNumber(skr, 6);
+
+      document.getElementById("solBalance").textContent =
+        formatNumber(sol, 9);
+
+      const percent = Math.min((skr / GOAL_SKR) * 100, 100);
+      const displayPercent = percent.toLocaleString("en-US", {
+        maximumFractionDigits: 2
       });
 
-      if (!response.ok) {
-        throw new Error("Solana RPC HTTP " + response.status);
-      }
+      document.getElementById("goalPercent").textContent =
+        `${displayPercent}%`;
 
-      const json = await response.json();
+      document.getElementById("progressFill").style.width =
+        `${percent}%`;
 
-      if (json.error) {
-        throw new Error(json.error.message || "Solana RPC error");
-      }
+      document.getElementById("progressTrack").setAttribute(
+        "aria-valuenow",
+        String(percent)
+      );
 
-      return json.result;
+      document.getElementById("goalCurrent").textContent =
+        `${formatNumber(skr, 6)} SKR saved`;
     }
 
-    async function getTokenAccounts() {
-      const responses = await Promise.all(
-        TOKEN_PROGRAMS.map((programId) =>
-          rpc("getTokenAccountsByOwner", [
-            MY_WALLET,
-            { programId },
-            { encoding: "jsonParsed", commitment: "confirmed" }
-          ])
-        )
-      );
+    function renderActivity(signatures) {
+      const list = document.getElementById("activityList");
+      list.replaceChildren();
 
-      const accounts = [];
-      let totalRaw = 0n;
-      let decimals = 6;
-
-      for (const result of responses) {
-        for (const item of result.value || []) {
-          const info = item.account.data.parsed.info;
-
-          if (info.mint !== SKR_MINT) continue;
-
-          accounts.push(item.pubkey);
-          totalRaw += BigInt(info.tokenAmount.amount);
-          decimals = info.tokenAmount.decimals;
-        }
-      }
-
-      return {
-        accounts,
-        balance: Number(totalRaw) / (10 ** decimals)
-      };
-    }
-
-    async function getActivity(tokenAccounts, requestNumber) {
-      // Query the owner and its SKR token accounts. Transfers can
-      // reference token accounts without referencing the owner address.
-      const addresses = [MY_WALLET, ...tokenAccounts].slice(0, 7);
-
-      const signatureLists = await Promise.all(
-        addresses.map((address) =>
-          rpc("getSignaturesForAddress", [
-            address,
-            { limit: 8, commitment: "confirmed" }
-          ])
-        )
-      );
-
-      const seen = new Set();
-      const signatures = [];
-
-      for (const list of signatureLists) {
-        for (const item of list || []) {
-          if (item.err || seen.has(item.signature)) continue;
-          seen.add(item.signature);
-          signatures.push(item);
-        }
-      }
-
-      signatures.sort(
-        (a, b) => (b.blockTime || 0) - (a.blockTime || 0)
-      );
-
-      // Limit RPC calls on the public endpoint.
-      const recent = signatures.slice(0, 8);
-
-      const results = await Promise.all(
-        recent.map(async (signatureInfo) => {
-          try {
-            const tx = await rpc("getTransaction", [
-              signatureInfo.signature,
-              {
-                encoding: "jsonParsed",
-                commitment: "confirmed",
-                maxSupportedTransactionVersion: 0
-              }
-            ]);
-
-            if (!tx || !tx.meta || tx.meta.err) return null;
-            if (requestNumber !== latestRequest) return null;
-
-            const pre = tx.meta.preTokenBalances || [];
-            const post = tx.meta.postTokenBalances || [];
-            const accounts = new Map();
-
-            for (const item of pre) {
-              if (item.mint !== SKR_MINT) continue;
-              if (item.owner && item.owner !== MY_WALLET) continue;
-
-              accounts.set(item.accountIndex, {
-                before: BigInt(item.uiTokenAmount.amount),
-                after: 0n,
-                decimals: item.uiTokenAmount.decimals
-              });
-            }
-
-            for (const item of post) {
-              if (item.mint !== SKR_MINT) continue;
-              if (item.owner && item.owner !== MY_WALLET) continue;
-
-              if (!accounts.has(item.accountIndex)) {
-                accounts.set(item.accountIndex, {
-                  before: 0n,
-                  after: 0n,
-                  decimals: item.uiTokenAmount.decimals
-                });
-              }
-
-              const record = accounts.get(item.accountIndex);
-              record.after = BigInt(item.uiTokenAmount.amount);
-              record.decimals = item.uiTokenAmount.decimals;
-            }
-
-            let rawDelta = 0n;
-            let decimals = 6;
-
-            for (const record of accounts.values()) {
-              rawDelta += record.after - record.before;
-              decimals = record.decimals;
-            }
-
-            if (rawDelta === 0n) return null;
-
-            return {
-              signature: signatureInfo.signature,
-              time: tx.blockTime || signatureInfo.blockTime,
-              delta: Number(rawDelta) / (10 ** decimals)
-            };
-          } catch (error) {
-            console.warn("Could not load a transaction", error);
-            return null;
-          }
-        })
-      );
-
-      return results
-        .filter(Boolean)
-        .sort((a, b) => (b.time || 0) - (a.time || 0));
-    }
-
-    function renderActivity(items) {
-      transactionsEl.replaceChildren();
-
-      if (!items.length) {
-        historyStatus.textContent =
-          "No recent SKR balance changes found in the transactions checked.";
+      if (!signatures || signatures.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "empty-activity";
+        empty.textContent = "No recent wallet activity found.";
+        list.appendChild(empty);
         return;
       }
 
-      historyStatus.textContent =
-        "Recent detected balance changes. An incoming transfer is not necessarily a purchase.";
+      for (const tx of signatures) {
+        const row = document.createElement("div");
+        row.className = "activity-row";
 
-      for (const item of items) {
-        const row = document.createElement("article");
-        row.className = "skr-transaction";
+        const info = document.createElement("div");
 
-        const details = document.createElement("div");
-        const title = document.createElement("strong");
-        const date = document.createElement("p");
-        const link = document.createElement("a");
+        const name = document.createElement("div");
+        name.className = "activity-name";
+        name.textContent = tx.err
+          ? "Transaction failed"
+          : "Wallet transaction";
 
-        title.textContent = item.delta > 0
-          ? "SKR received"
-          : "SKR sent";
+        const date = document.createElement("div");
+        date.className = "activity-date";
+        date.textContent = formatDate(tx.blockTime);
 
-        date.textContent = item.time
-          ? new Date(item.time * 1000).toLocaleString()
-          : "Time unavailable";
+        info.append(name, date);
 
-        link.href =
-          "https://solscan.io/tx/" +
-          encodeURIComponent(item.signature);
-        link.target = "_blank";
-        link.rel = "noopener noreferrer";
-        link.textContent = "View transaction ↗";
+        const result = document.createElement("div");
+        result.className = "activity-result";
+        result.textContent = tx.err ? "Failed" : "Confirmed";
 
-        details.append(title, date, link);
-
-        const amount = document.createElement("div");
-        amount.className = "skr-transaction-amount";
-        amount.textContent =
-          (item.delta > 0 ? "+" : "−") +
-          formatSKR(Math.abs(item.delta)) + " SKR";
-
-        row.append(details, amount);
-        transactionsEl.append(row);
+        row.append(info, result);
+        list.appendChild(row);
       }
     }
 
-    function renderGoal(balance) {
-      const percentage = GOAL_SKR > 0
-        ? Math.min((balance / GOAL_SKR) * 100, 100)
-        : 0;
+    // ==========================================
+    // MAIN REFRESH
+    // ==========================================
 
-      progressText.textContent =
-        formatSKR(balance) + " / " + formatSKR(GOAL_SKR) + " SKR";
+    async function refreshTracker() {
+      if (isRefreshing) return;
 
-      progressFill.style.width = percentage + "%";
-      progressBar.setAttribute(
-        "aria-valuenow",
-        String(Math.round(percentage))
-      );
-      progressBar.setAttribute(
-        "aria-valuetext",
-        percentage.toFixed(2) + "% of savings goal"
-      );
-    }
+      isRefreshing = true;
 
-    async function refresh() {
-      const requestNumber = ++latestRequest;
+      const button = document.getElementById("refreshButton");
+      button.disabled = true;
+      button.textContent = "Refreshing...";
 
-      liveLabel.textContent = "UPDATING";
-      statusEl.textContent = "Fetching your public Solana data…";
+      setStatus("loading", "Updating...");
+      hideError();
 
       try {
-        const accountData = await getTokenAccounts();
+        // Each balance is handled independently so one failure does
+        // not erase a balance that was fetched successfully.
+        const [solResult, skrResult] = await Promise.allSettled([
+          fetchSolBalance(),
+          fetchSkrBalance()
+        ]);
 
-        if (requestNumber !== latestRequest) return;
+        let successfulBalances = 0;
+        const errors = [];
 
-        balanceEl.textContent = formatSKR(accountData.balance) + " SKR";
-        subtitleEl.textContent =
-          "Wallet " + shortAddress(MY_WALLET);
-        renderGoal(accountData.balance);
+        if (solResult.status === "fulfilled") {
+          document.getElementById("solBalance").textContent =
+            formatNumber(solResult.value, 9);
+          successfulBalances++;
+        } else {
+          errors.push("SOL balance could not be fetched.");
+          console.error(solResult.reason);
+        }
 
-        const activity = await getActivity(
-          accountData.accounts,
-          requestNumber
-        );
+        if (skrResult.status === "fulfilled") {
+          document.getElementById("skrBalance").textContent =
+            formatNumber(skrResult.value, 6);
 
-        if (requestNumber !== latestRequest) return;
+          const percent = Math.min(
+            (skrResult.value / GOAL_SKR) * 100,
+            100
+          );
 
-        renderActivity(activity);
+          document.getElementById("goalPercent").textContent =
+            `${percent.toLocaleString("en-US", {
+              maximumFractionDigits: 2
+            })}%`;
 
-        liveLabel.textContent = "LIVE";
-        statusEl.textContent =
-          "Last updated " + new Date().toLocaleTimeString() +
-          ". Refreshes every 60 seconds.";
+          document.getElementById("progressFill").style.width =
+            `${percent}%`;
 
+          document.getElementById("progressTrack").setAttribute(
+            "aria-valuenow",
+            String(percent)
+          );
+
+          document.getElementById("goalCurrent").textContent =
+            `${formatNumber(skrResult.value, 6)} SKR saved`;
+
+          successfulBalances++;
+        } else {
+          errors.push("SKR balance could not be fetched.");
+          console.error(skrResult.reason);
+        }
+
+        // Fetch activity separately. Activity failure should not
+        // prevent the balance cards from updating.
+        try {
+          const signatures = await fetchRecentActivity();
+          renderActivity(signatures);
+        } catch (activityError) {
+          console.error("Activity request failed:", activityError);
+
+          const list = document.getElementById("activityList");
+          list.replaceChildren();
+
+          const empty = document.createElement("div");
+          empty.className = "empty-activity";
+          empty.textContent =
+            "Activity is temporarily unavailable. Your balances can still update.";
+          list.appendChild(empty);
+        }
+
+        if (successfulBalances === 2) {
+          setStatus("online", "Live data connected");
+          hideError();
+        } else if (successfulBalances === 1) {
+          setStatus("offline", "Partially connected");
+
+          showError(
+            errors.join(" ") +
+            " The available balance has still been updated. Try refreshing shortly."
+          );
+        } else {
+          setStatus("offline", "Connection unavailable");
+
+          showError(
+            "Could not fetch live data from the available Solana RPC endpoints. " +
+            "Your balances have not been replaced with assumed zeroes. " +
+            "Try again shortly."
+          );
+        }
+
+        document.getElementById("lastUpdated").textContent =
+          "Last checked: " + new Date().toLocaleTimeString([], {
+            hour: "numeric",
+            minute: "2-digit",
+            second: "2-digit"
+          });
       } catch (error) {
-        console.error("SKR tracker error:", error);
+        console.error("Tracker refresh failed:", error);
 
-        if (requestNumber !== latestRequest) return;
+        setStatus("offline", "Connection unavailable");
 
-        liveLabel.textContent = "RETRY NEEDED";
-        statusEl.textContent =
-          "Could not fetch live data. The public Solana RPC may be busy or rate-limited. Try again later.";
-        historyStatus.textContent =
-          "Activity could not be refreshed. Previously displayed data may be out of date.";
+        showError(
+          "Live data is temporarily unavailable. Existing displayed balances " +
+          "have been left unchanged. Please try again shortly."
+        );
+      } finally {
+        isRefreshing = false;
+        button.disabled = false;
+        button.textContent = "↻ Refresh";
       }
     }
 
-    refresh();
+    // Manual refresh button.
+    document.getElementById("refreshButton").addEventListener(
+      "click",
+      refreshTracker
+    );
 
-    timer = setInterval(refresh, 60000);
+    // Initial load.
+    refreshTracker();
 
-    // Avoid unnecessary polling while the page is in the background.
-    document.addEventListener("visibilitychange", () => {
-      if (document.hidden) {
-        clearInterval(timer);
-      } else {
-        refresh();
-        clearInterval(timer);
-        timer = setInterval(refresh, 60000);
-      }
-    });
-  })();
+    // Automatic refresh every minute.
+    setInterval(refreshTracker, REFRESH_INTERVAL_MS);
   </script>
 </body>
 </html>
