@@ -371,59 +371,107 @@ async function apiJson(url) {
 // ===========================================
 // BALANCES
 // ===========================================
+
 async function fetchBalances() {
-  const [solResult, skrResult] = await Promise.allSettled([
-    rpc("getBalance", [WALLET,{commitment:"confirmed"}]),
-    rpc("getTokenAccountsByOwner", [
-      WALLET,{mint:SKR_MINT},{encoding:"jsonParsed",commitment:"confirmed"}
-    ])
-  ]);
+  const TOKEN_PROGRAM = "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA";
+  const TOKEN_2022_PROGRAM = "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb";
+
+  const [solResult, classicResult, token2022Result] =
+    await Promise.allSettled([
+      rpc("getBalance", [
+        WALLET,
+        { commitment: "confirmed" }
+      ]),
+      rpc("getTokenAccountsByOwner", [
+        WALLET,
+        { programId: TOKEN_PROGRAM },
+        { encoding: "jsonParsed", commitment: "confirmed" }
+      ]),
+      rpc("getTokenAccountsByOwner", [
+        WALLET,
+        { programId: TOKEN_2022_PROGRAM },
+        { encoding: "jsonParsed", commitment: "confirmed" }
+      ])
+    ]);
 
   const errors = [];
 
+  // Native SOL balance
   if (solResult.status === "fulfilled") {
-    $("solBalance").textContent = fmt(solResult.value.value / 1e9, 9);
+    $("solBalance").textContent = fmt(
+      solResult.value.value / 1e9,
+      9
+    );
   } else {
     errors.push("SOL balance unavailable.");
   }
 
-  if (skrResult.status === "fulfilled") {
-    let raw = 0n;
-    let decimals = 6;
-    for (const account of skrResult.value.value || []) {
-      const ta = account.account?.data?.parsed?.info?.tokenAmount;
-      if (ta) {
-        raw += BigInt(ta.amount || "0");
-        decimals = Number(ta.decimals ?? decimals);
-      }
-    }
-    const balance = Number(raw) / (10 ** decimals);
-    $("skrBalance").textContent = fmt(balance, 6);
-    $("goalCurrent").textContent = fmt(balance, 6) + " SKR saved";
+  // Only claim a complete SKR balance if both token-program
+  // queries succeed. Otherwise, retry rather than showing a
+  // potentially incomplete balance as the true total.
+  if (
+    classicResult.status === "fulfilled" &&
+    token2022Result.status === "fulfilled"
+  ) {
+    const accounts = [
+      ...classicResult.value.value,
+      ...token2022Result.value.value
+    ];
 
-    const pct = Math.min(100, balance / GOAL_SKR * 100);
+    const skrAccounts = accounts.filter(account =>
+      account.account?.data?.parsed?.info?.mint === SKR_MINT
+    );
+
+    let balance = 0;
+
+    for (const account of skrAccounts) {
+      const amount =
+        account.account.data.parsed.info.tokenAmount;
+
+      balance += Number(amount.uiAmountString ?? "0");
+    }
+
+    $("skrBalance").textContent = fmt(balance, 6);
+    $("goalCurrent").textContent =
+      fmt(balance, 6) + " SKR saved";
+
+    const pct = Math.min(100, (balance / GOAL_SKR) * 100);
+
     $("goalPercent").textContent = fmt(pct, 2) + "%";
     $("progressFill").style.width = pct + "%";
     $("progressTrack").setAttribute("aria-valuenow", String(pct));
 
     if (currentPrice !== null) {
       $("positionValue").textContent = usd(balance * currentPrice);
+    } else {
+      $("positionValue").textContent = "Price unavailable";
     }
   } else {
     errors.push("SKR balance unavailable.");
+    console.warn("SKR token account lookup failed", {
+      classic: classicResult.status === "rejected"
+        ? classicResult.reason
+        : null,
+      token2022: token2022Result.status === "rejected"
+        ? token2022Result.reason
+        : null
+    });
   }
 
   if (errors.length) {
     $("balanceDot").className = "dot bad";
     $("balanceStatus").textContent = "Partially connected";
-    errorBox("balanceError", errors.join(" ") +
-      " The tracker will retry automatically.");
+    errorBox(
+      "balanceError",
+      errors.join(" ") + " The tracker will retry automatically."
+    );
   } else {
     $("balanceDot").className = "dot good";
     $("balanceStatus").textContent = "Live data connected";
     errorBox("balanceError", "");
   }
 }
+
 
 // ===========================================
 // FIND A LIQUID SKR/USDC MARKET POOL
