@@ -798,16 +798,16 @@ function drawChart(){
   cw-pad.right,pad.top+h+23
  );
 
- for(const buy of chartBuys){
+for(const buy of chartBuys){
   if(
    !buy.timestamp||
    buy.price===null||
    buy.estimatedUsd===null||
-   buy.timestamp<minT||
-   buy.timestamp>maxT
+   buy.timestamp<minT
   )continue;
 
-  const xx=x(buy.timestamp);
+  const displayTime=Math.min(buy.timestamp,maxT);
+  const xx=x(displayTime);
   const yy=y(buy.price);
   const r=bubbleRadius(buy.estimatedUsd);
 
