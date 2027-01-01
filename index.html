@@ -51,10 +51,10 @@ const WALLET = "ARtC8hnL7MHrCbBkhuzxEyXbTf6QbjJkEuB1jXrSDyor";
 const SKR_MINT = "SKRbvo6Gf7GondiT3BbTfuRDPqLWei4j2Qy2NPGZhW3";
 const USDC_MINT = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v";
 // Replace with a newly rotated key. Do not reuse the exposed key from your previous file.
-const HELIUS_API_KEY = "YOUR_NEW_HELIUS_API_KEY";
-const RPCS = HELIUS_API_KEY && HELIUS_API_KEY !== "cf7db006-ba38-4422-afc2-e3faa2999927"
-  ? [`https://mainnet.helius-rpc.com/?api-key=${encodeURIComponent(HELIUS_API_KEY)}`]
-  : ["https://api.mainnet-beta.solana.com"];
+const HELIUS_API_KEY = "c1e9d70b-09f0-4174-af61-f17f1b758708";
+const RPCS = [
+  `https://mainnet.helius-rpc.com/?api-key=${encodeURIComponent(HELIUS_API_KEY)}`
+];
 const GOAL_SKR = 1_000_000;
 const GECKO = "https://api.geckoterminal.com/api/v2";
 const REFRESH_MS = 120000;
