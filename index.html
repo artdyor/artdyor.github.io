@@ -1160,16 +1160,31 @@ async function refreshAll(){
 
 $("refreshButton").addEventListener("click",refreshAll);
 
+
+function chooseChartInterval(period){
+ const intervalSelect=$("chartInterval");
+
+ intervalSelect.value=
+  (period==="30"||period==="90")?"4h":"1d";
+}
+
 $("chartPeriod").addEventListener("change",async()=>{
  try{
-  await fetchCandles($("chartPeriod").value);
+  const period=$("chartPeriod").value;
+
+  chooseChartInterval(period);
+
+  await fetchCandles(period);
   await fetchTokenMarket();
   drawChart();
 
-  $("chartNote").textContent="Historical market candles loaded. Purchase values are estimates.";
+  $("chartNote").textContent=
+   "MEXC "+$("chartInterval").selectedOptions[0].text+
+   " candles loaded. Purchase values are estimates.";
+
   errorBox("chartError","");
  }catch(e){
-  console.error(e);
+  console.error("Chart period change failed:",e);
   errorBox("chartError","Could not load that chart period. Try again later.");
  }
 });
@@ -1179,7 +1194,7 @@ $("chartInterval").addEventListener("change",async()=>{
   await fetchCandles($("chartPeriod").value);
   drawChart();
 
-  $("chartNote").textContent =
+  $("chartNote").textContent=
    "MEXC "+$("chartInterval").selectedOptions[0].text+
    " candles loaded. Purchase values are estimates.";
 
