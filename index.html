@@ -726,8 +726,7 @@ function nearestCandlePrice(timestamp){
   solSpent,
   usdcSpent,
   source:price!==null
-   ?"Estimated value: SKR amount × nearest daily candle price; not exact trade spend."
-   :"No matching historical candle; USD value unavailable."
+?"Estimated value: SKR amount × nearest available candle price; not exact trade spend."   :"No matching historical candle; USD value unavailable."
  };
 }
 
