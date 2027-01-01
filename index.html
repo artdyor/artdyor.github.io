@@ -591,7 +591,7 @@ async function inspectSignature(info){
   timestamp,
   skr:delta,
   price,
-  estimatedUsd:price!==null?delta*price:null,
+  estimatedUsd:usdcSpent>0?usdcSpent:(price!==null?delta*price:null),
   solSpent,
   usdcSpent,
   source:price!==null
