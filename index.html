@@ -480,6 +480,7 @@ async function fetchTokenMarket() {
   }
 }
 
+
 async function fetchCandles(days){
  const pool=await getPool();
  const tokenSide=pool.base===SKR_MINT?"base":"quote";
@@ -548,9 +549,89 @@ async function fetchCandles(days){
 
    if(oldest>=previousOldest)break;
   }
+
+  // Add older daily history from MEXC.
+  // Keep Orca candles on dates where both sources overlap.
+  if(candles.length){
+   const orcaOldest=Math.min(...candles.map(c=>c.time));
+   const mexcCandles=[];
+   let startTime=Date.UTC(2026,0,1);
+   const endTime=Date.now();
+
+   try{
+    for(let page=0;page<10;page++){
+     const params=new URLSearchParams({
+      path:"/mexc/klines",
+      symbol:"SKRUSDT",
+      interval:"1d",
+      startTime:String(startTime),
+      endTime:String(endTime),
+      limit:"500"
+     });
+
+     const rows=await apiJson(
+      `https://artdyor-skr-api.dyorcult.workers.dev/?${params.toString()}`
+     );
+
+     if(!Array.isArray(rows))break;
+
+     const batch=rows
+      .filter(r=>Array.isArray(r)&&r.length>=6)
+      .map(r=>({
+       time:Math.floor(Number(r[0])/1000),
+       open:Number(r[1]),
+       high:Number(r[2]),
+       low:Number(r[3]),
+       close:Number(r[4]),
+       volume:Number(r[5]||0)
+      }))
+      .filter(c=>
+       c.time>0&&
+       Number.isFinite(c.close)&&
+       c.close>0
+      );
+
+     if(!batch.length)break;
+
+     mexcCandles.push(...batch);
+
+     if(batch.length<500)break;
+
+     const lastTime=Math.max(...batch.map(c=>c.time));
+     const nextStart=(lastTime+86400)*1000;
+
+     if(nextStart<=startTime)break;
+
+     startTime=nextStart;
+    }
+
+    const olderMexc=mexcCandles.filter(
+     c=>c.time<orcaOldest
+    );
+
+    candles=olderMexc.concat(candles);
+
+    console.log(
+     "Historical candles:",
+     olderMexc.length,
+     "MEXC candles added"
+    );
+   }catch(error){
+    console.warn(
+     "MEXC history unavailable; keeping Orca candles:",
+     error
+    );
+   }
+  }
  }
 
  candles.sort((a,b)=>a.time-b.time);
+
+ // Remove duplicate daily timestamps, preferring the later
+ // entry in the sorted list (Orca for overlapping dates).
+ candles=candles.filter(
+  (c,i,arr)=>i===0||c.time!==arr[i-1].time
+ );
 
  if(days==="ytd"){
   const jan1=new Date(today.getFullYear(),0,1).getTime()/1000;
@@ -569,7 +650,6 @@ async function fetchCandles(days){
 
  return candles;
 }
-
 
 function nearestCandlePrice(timestamp){
  if(!chartCandles.length)return null;
