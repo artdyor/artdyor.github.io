@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -8,326 +9,1022 @@
 <title>ArtDYOR | SKR Journey</title>
 <style>
 :root{--bg:#08090c;--panel:#111319;--panel2:#181b23;--text:#f4f5f7;--muted:#969cab;--green:#b8ff65;--blue:#8be9fd;--border:rgba(255,255,255,.10)}
-*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.6}a{color:inherit;text-decoration:none}button,select{font:inherit}.container{width:min(1100px,calc(100% - 36px));margin:auto}
-header{position:sticky;top:0;z-index:5;background:rgba(8,9,12,.91);backdrop-filter:blur(14px);border-bottom:1px solid var(--border)}.nav{height:70px;display:flex;align-items:center;justify-content:space-between;gap:20px}.brand{font-size:20px;font-weight:900;letter-spacing:-.8px}.brand span{color:var(--green)}.navlinks{display:flex;gap:23px;color:var(--muted);font-size:13px}.navlinks a:hover{color:var(--green)}
-.hero{min-height:350px;display:flex;align-items:center;background:linear-gradient(90deg,rgba(8,9,12,.97),rgba(8,9,12,.57)),url("dyorcult-hero-bg.jpg") center/cover no-repeat,var(--bg);border-bottom:1px solid var(--border)}.hero-inner{padding:65px 0}.eyebrow{color:var(--green);font-size:11px;font-weight:800;letter-spacing:2.5px;text-transform:uppercase}h1{font-size:clamp(48px,9vw,90px);line-height:1;letter-spacing:-5px;margin:18px 0}.hero p{color:#b9bfca;max-width:470px}.tag{display:inline-block;border:1px solid #b8ff6544;color:var(--green);padding:7px 12px;border-radius:5px;font-size:11px;letter-spacing:1.3px;font-weight:800;margin-top:12px}
-section{padding:65px 0;scroll-margin-top:80px}.heading{margin-bottom:25px}.heading h2{font-size:clamp(29px,5vw,42px);letter-spacing:-1.5px;line-height:1.1;margin:8px 0}.heading p{color:var(--muted);font-size:14px;max-width:650px;margin:0}.panel{background:var(--panel);border:1px solid var(--border);border-radius:15px;padding:clamp(17px,3vw,30px)}.panel-head{display:flex;justify-content:space-between;align-items:flex-start;gap:15px;margin-bottom:24px}.panel-head h3{font-size:19px;margin:0 0 4px}.small{color:var(--muted);font-size:12px}.status{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--border);border-radius:30px;padding:5px 10px;color:var(--muted);font-size:11px;white-space:nowrap}.dot{width:7px;height:7px;border-radius:50%;background:#777}.dot.good{background:var(--green)}.dot.bad{background:#ff8989}
-.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.stat{padding:19px;background:#ffffff06;border:1px solid var(--border);border-radius:10px;min-width:0}.stat-label{color:var(--muted);font-size:12px;margin-bottom:9px}.stat-value{font-size:clamp(24px,4vw,36px);font-weight:850;letter-spacing:-1px;overflow-wrap:anywhere;line-height:1.3}.unit{font-size:13px;color:var(--muted);letter-spacing:0}.stat-note{font-size:11px;color:var(--muted);margin-top:7px}
-.goal{padding:22px;margin-top:12px;border:1px solid #b8ff6533;background:#b8ff6508;border-radius:10px}.goalrow{display:flex;justify-content:space-between;gap:15px;align-items:flex-end;margin-bottom:13px}.goalpercent{font-size:22px;font-weight:900;color:var(--green)}.progress{height:9px;border-radius:20px;background:#ffffff15;overflow:hidden}.progress-fill{height:100%;width:0;background:var(--green);transition:width .4s}.goalbottom{display:flex;justify-content:space-between;gap:12px;color:var(--muted);font-size:11px;margin-top:10px}
-.chart-panel{margin-top:15px;position:relative}.chart-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}.chart-head h3{margin:0;font-size:17px}.chart-controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap}select,.button{background:var(--panel2);color:var(--text);border:1px solid var(--border);border-radius:7px;padding:8px 11px;font-size:12px}.button{cursor:pointer;font-weight:750}.button:hover{border-color:var(--green);color:var(--green)}.button:disabled{opacity:.5;cursor:wait}canvas{display:block;width:100%;height:340px;margin-top:18px;touch-action:pan-y}.legend{display:flex;gap:17px;flex-wrap:wrap;color:var(--muted);font-size:11px;margin-top:5px}.legend span{display:flex;align-items:center;gap:7px}.key{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--green)}.key.blue{background:var(--blue)}.chart-note{font-size:11px;color:var(--muted);margin-top:14px}.chart-error{display:none;color:#ffaaaa;font-size:12px;margin-top:12px}.chart-error.visible{display:block}.bubble-detail{position:absolute;z-index:4;top:75px;left:12px;width:min(360px,calc(100% - 24px));padding:15px;border-radius:11px;background:rgba(13,16,22,.97);border:1px solid rgba(139,233,253,.45);box-shadow:0 16px 42px rgba(0,0,0,.5);backdrop-filter:blur(12px);display:none;pointer-events:none}.bubble-detail.visible{display:block}.detail-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.detail-label{color:var(--muted);font-size:11px}.detail-value{font-size:14px;font-weight:800;overflow-wrap:anywhere}
-.activity{margin-top:24px}.activity-head{display:flex;justify-content:space-between;gap:10px;margin-bottom:12px}.activity-head h4{margin:0;font-size:14px}.activity-list{border:1px solid var(--border);border-radius:9px;overflow:hidden}.activity-row{padding:13px 15px;display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid var(--border)}.activity-row:last-child{border-bottom:0}.activity-title{font-size:12px;font-weight:750}.activity-date{font-size:11px;color:var(--muted);overflow-wrap:anywhere}.activity-right{text-align:right;flex-shrink:0;font-size:12px}.activity-right a{color:var(--blue)}.empty{padding:19px;text-align:center;color:var(--muted);font-size:12px}.notice{display:none;margin-top:14px;padding:12px 14px;border-radius:8px;background:#ff888808;border:1px solid #ff888833;color:#ffb2b2;font-size:12px}.notice.visible{display:block}.footerrow{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:20px}footer{border-top:1px solid var(--border);padding:25px 0;color:var(--muted);font-size:11px}.footerrow2{display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap}.about-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}.about-card{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:20px}.about-card h3{font-size:16px;margin:12px 0 5px}.about-card p{font-size:12px;color:var(--muted);margin:0}
-@media(max-width:650px){.bubble-detail{top:65px!important;left:8px!important;width:calc(100% - 16px);padding:12px}.detail-grid{gap:10px}.detail-value{font-size:12px}.container{width:calc(100% - 26px)}.nav{height:61px}.navlinks{gap:12px;font-size:11px}.hero{min-height:320px;background:linear-gradient(90deg,rgba(8,9,12,.94),rgba(8,9,12,.65)),url("dyorcult-hero-mobile.jpg") center/cover no-repeat,var(--bg)}h1{letter-spacing:-3px}section{padding:48px 0}.stats{gap:8px}.stat{padding:13px}.panel-head{flex-direction:column}canvas{height:280px}.about-grid{grid-template-columns:1fr}.detail-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.6}
+a{color:inherit;text-decoration:none}
+button,select{font:inherit}
+.container{width:min(1100px,calc(100% - 36px));margin:auto}
+header{position:sticky;top:0;z-index:5;background:rgba(8,9,12,.91);backdrop-filter:blur(14px);border-bottom:1px solid var(--border)}
+.nav{height:70px;display:flex;align-items:center;justify-content:space-between;gap:20px}
+.brand{font-size:20px;font-weight:900;letter-spacing:-.8px}
+.brand span{color:var(--green)}
+.navlinks{display:flex;gap:23px;color:var(--muted);font-size:13px}
+.navlinks a:hover{color:var(--green)}
+.hero{min-height:350px;display:flex;align-items:center;background:linear-gradient(90deg,rgba(8,9,12,.97),rgba(8,9,12,.57)),url("dyorcult-hero-bg.jpg") center/cover no-repeat,var(--bg);border-bottom:1px solid var(--border)}
+.hero-inner{padding:65px 0}
+.eyebrow{color:var(--green);font-size:11px;font-weight:800;letter-spacing:2.5px;text-transform:uppercase}
+h1{font-size:clamp(48px,9vw,90px);line-height:1;letter-spacing:-5px;margin:18px 0}
+.hero p{color:#b9bfca;max-width:470px}
+.tag{display:inline-block;border:1px solid #b8ff6544;color:var(--green);padding:7px 12px;border-radius:5px;font-size:11px;letter-spacing:1.3px;font-weight:800;margin-top:12px}
+section{padding:65px 0;scroll-margin-top:80px}
+.heading{margin-bottom:25px}
+.heading h2{font-size:clamp(29px,5vw,42px);letter-spacing:-1.5px;line-height:1.1;margin:8px 0}
+.heading p{color:var(--muted);font-size:14px;max-width:650px;margin:0}
+.panel{background:var(--panel);border:1px solid var(--border);border-radius:15px;padding:clamp(17px,3vw,30px)}
+.panel-head{display:flex;justify-content:space-between;align-items:flex-start;gap:15px;margin-bottom:24px}
+.panel-head h3{font-size:19px;margin:0 0 4px}
+.small{color:var(--muted);font-size:12px}
+.status{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--border);border-radius:30px;padding:5px 10px;color:var(--muted);font-size:11px;white-space:nowrap}
+.dot{width:7px;height:7px;border-radius:50%;background:#777}
+.dot.good{background:var(--green)}
+.dot.bad{background:#ff8989}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.stat{padding:19px;background:#ffffff06;border:1px solid var(--border);border-radius:10px;min-width:0}
+.stat-label{color:var(--muted);font-size:12px;margin-bottom:9px}
+.stat-value{font-size:clamp(24px,4vw,36px);font-weight:850;letter-spacing:-1px;overflow-wrap:anywhere;line-height:1.3}
+.unit{font-size:13px;color:var(--muted);letter-spacing:0}
+.stat-note{font-size:11px;color:var(--muted);margin-top:7px}
+.goal{padding:22px;margin-top:12px;border:1px solid #b8ff6533;background:#b8ff6508;border-radius:10px}
+.goalrow{display:flex;justify-content:space-between;gap:15px;align-items:flex-end;margin-bottom:13px}
+.goalpercent{font-size:22px;font-weight:900;color:var(--green)}
+.progress{height:9px;border-radius:20px;background:#ffffff15;overflow:hidden}
+.progress-fill{height:100%;width:0;background:var(--green);transition:width .4s}
+.goalbottom{display:flex;justify-content:space-between;gap:12px;color:var(--muted);font-size:11px;margin-top:10px}
+.chart-panel{margin-top:15px;position:relative}
+.chart-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.chart-head h3{margin:0;font-size:17px}
+.chart-controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+select,.button{background:var(--panel2);color:var(--text);border:1px solid var(--border);border-radius:7px;padding:8px 11px;font-size:12px}
+.button{cursor:pointer;font-weight:750}
+.button:hover{border-color:var(--green);color:var(--green)}
+.button:disabled{opacity:.5;cursor:wait}
+canvas{display:block;width:100%;height:340px;margin-top:18px;touch-action:pan-y}
+.legend{display:flex;gap:17px;flex-wrap:wrap;color:var(--muted);font-size:11px;margin-top:5px}
+.legend span{display:flex;align-items:center;gap:7px}
+.key{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--green)}
+.key.blue{background:var(--blue)}
+.chart-note{font-size:11px;color:var(--muted);margin-top:14px}
+.chart-error{display:none;color:#ffaaaa;font-size:12px;margin-top:12px}
+.chart-error.visible{display:block}
+.bubble-detail{position:absolute;z-index:4;top:75px;left:12px;width:min(360px,calc(100% - 24px));padding:15px;border-radius:11px;background:rgba(13,16,22,.97);border:1px solid rgba(139,233,253,.45);box-shadow:0 16px 42px rgba(0,0,0,.5);backdrop-filter:blur(12px);display:none;pointer-events:none}
+.bubble-detail.visible{display:block}
+.detail-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.detail-label{color:var(--muted);font-size:11px}
+.detail-value{font-size:14px;font-weight:800;overflow-wrap:anywhere}
+.activity{margin-top:24px}
+.activity-head{display:flex;justify-content:space-between;gap:10px;margin-bottom:12px}
+.activity-head h4{margin:0;font-size:14px}
+.activity-list{border:1px solid var(--border);border-radius:9px;overflow:hidden}
+.activity-row{padding:13px 15px;display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid var(--border)}
+.activity-row:last-child{border-bottom:0}
+.activity-title{font-size:12px;font-weight:750}
+.activity-date{font-size:11px;color:var(--muted);overflow-wrap:anywhere}
+.activity-right{text-align:right;flex-shrink:0;font-size:12px}
+.empty{padding:19px;text-align:center;color:var(--muted);font-size:12px}
+.notice{display:none;margin-top:14px;padding:12px 14px;border-radius:8px;background:#ff888808;border:1px solid #ff888833;color:#ffb2b2;font-size:12px}
+.notice.visible{display:block}
+.footerrow{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:20px}
+footer{border-top:1px solid var(--border);padding:25px 0;color:var(--muted);font-size:11px}
+.footerrow2{display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap}
+.about-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+.about-card{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:20px}
+.about-card h3{font-size:16px;margin:12px 0 5px}
+.about-card p{font-size:12px;color:var(--muted);margin:0}
+@media(max-width:650px){
+ .bubble-detail{top:65px!important;left:8px!important;width:calc(100% - 16px);padding:12px}
+ .detail-grid{gap:10px}
+ .detail-value{font-size:12px}
+ .container{width:calc(100% - 26px)}
+ .nav{height:61px}
+ .navlinks{gap:12px;font-size:11px}
+ .hero{min-height:320px;background:linear-gradient(90deg,rgba(8,9,12,.94),rgba(8,9,12,.65)),url("dyorcult-hero-mobile.jpg") center/cover no-repeat,var(--bg)}
+ h1{letter-spacing:-3px}
+ section{padding:48px 0}
+ .stats{gap:8px}
+ .stat{padding:13px}
+ .panel-head{flex-direction:column}
+ canvas{height:280px}
+ .about-grid{grid-template-columns:1fr}
+ .detail-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
 </style>
 </head>
 <body>
-<header><div class="container nav"><a class="brand" href="#home">Art<span>DYOR</span></a><nav class="navlinks" aria-label="Main navigation"><a href="#home">Home</a><a href="#tracker">SKR Tracker</a><a href="#about">About</a></nav></div></header>
+<header>
+ <div class="container nav">
+  <a class="brand" href="#home">Art<span>DYOR</span></a>
+  <nav class="navlinks" aria-label="Main navigation">
+   <a href="#home">Home</a><a href="#tracker">SKR Tracker</a><a href="#about">About</a>
+  </nav>
+ </div>
+</header>
+
 <main>
-<section class="hero" id="home"><div class="container hero-inner"><div class="eyebrow">Independent Solana Publisher</div><h1>ArtDYOR</h1><p>There is no second best.</p><span class="tag">DYORCULT · SOLANA · SEEKER</span></div></section>
-<section id="tracker"><div class="container">
-<div class="heading"><div class="eyebrow">Personal dashboard</div><h2>My SKR Journey</h2><p>My personal SKR accumulation chart. Detected incoming SKR transactions appear as bubbles, with estimated values where market data is available.</p></div>
-<div class="panel">
-<div class="panel-head"><div><h3>My Savings Tracker</h3><div class="small">On-chain balances for my personal wallet only.</div></div><div class="status"><span class="dot" id="balanceDot"></span><span id="balanceStatus">Connecting...</span></div></div>
-<div class="stats">
-<div class="stat"><div class="stat-label">Total SKR Saved</div><div class="stat-value"><span id="skrBalance">—</span> <span class="unit">SKR</span></div><div class="stat-note">Available SKR token balance</div></div>
-<div class="stat"><div class="stat-label">SOL Balance</div><div class="stat-value"><span id="solBalance">—</span> <span class="unit">SOL</span></div><div class="stat-note">Native SOL in the wallet</div></div>
-<div class="stat"><div class="stat-label">Current SKR Price</div><div class="stat-value" id="currentSkrPrice">Loading...</div><div class="stat-note" id="priceUpdatedNote">Fetching latest market data</div></div>
-<div class="stat"><div class="stat-label">SKR Market Cap</div><div class="stat-value" id="skrMarketCap">Loading...</div><div class="stat-note" id="marketCapNote">Provider-reported value, if available</div></div>
-<div class="stat"><div class="stat-label">Estimated SKR Value</div><div class="stat-value" id="positionValue">—</div><div class="stat-note">Balance multiplied by current market price</div></div>
-<div class="stat"><div class="stat-label">Detected Buy Spend</div><div class="stat-value" id="totalInvested">—</div><div class="stat-note">Estimated USD value of detected activity shown</div></div>
+<section class="hero" id="home">
+ <div class="container hero-inner">
+  <div class="eyebrow">Independent Solana Publisher</div>
+  <h1>ArtDYOR</h1>
+  <p>There is no second best.</p>
+  <span class="tag">DYORCULT · SOLANA · SEEKER</span>
+ </div>
+</section>
+
+<section id="tracker">
+<div class="container">
+ <div class="heading">
+  <div class="eyebrow">Personal dashboard</div>
+  <h2>My SKR Journey</h2>
+  <p>My personal SKR accumulation chart. Detected qualifying SKR acquisitions appear as bubbles, with estimated values where market data is available.</p>
+ </div>
+
+ <div class="panel">
+  <div class="panel-head">
+   <div><h3>My Savings Tracker</h3><div class="small">On-chain balances for my personal wallet only.</div></div>
+   <div class="status"><span class="dot" id="balanceDot"></span><span id="balanceStatus">Connecting...</span></div>
+  </div>
+
+  <div class="stats">
+   <div class="stat"><div class="stat-label">Total SKR Saved</div><div class="stat-value"><span id="skrBalance">—</span> <span class="unit">SKR</span></div><div class="stat-note">Available SKR token balance</div></div>
+   <div class="stat"><div class="stat-label">SOL Balance</div><div class="stat-value"><span id="solBalance">—</span> <span class="unit">SOL</span></div><div class="stat-note">Native SOL in the wallet</div></div>
+   <div class="stat"><div class="stat-label">Current SKR Price</div><div class="stat-value" id="currentSkrPrice">Loading...</div><div class="stat-note" id="priceUpdatedNote">Fetching latest market data</div></div>
+   <div class="stat"><div class="stat-label">SKR Market Cap</div><div class="stat-value" id="skrMarketCap">Loading...</div><div class="stat-note" id="marketCapNote">Provider-reported value, if available</div></div>
+   <div class="stat"><div class="stat-label">Estimated SKR Value</div><div class="stat-value" id="positionValue">—</div><div class="stat-note">Balance multiplied by current market price</div></div>
+   <div class="stat"><div class="stat-label">Estimated Buy Value</div><div class="stat-value" id="totalInvested">—</div><div class="stat-note">Estimated value of detected acquisitions, not exact spending</div></div>
+  </div>
+
+  <div class="goal">
+   <div class="goalrow">
+    <div><strong>My SKR Goal</strong><div class="small">The journey to one million SKR.</div></div>
+    <div class="goalpercent" id="goalPercent">0%</div>
+   </div>
+   <div class="progress" role="progressbar" aria-label="Progress toward SKR goal" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progressTrack"><div class="progress-fill" id="progressFill"></div></div>
+   <div class="goalbottom"><span id="goalCurrent">— SKR saved</span><span>Goal: 1,000,000 SKR</span></div>
+  </div>
+
+  <div class="chart-panel">
+   <div class="chart-head">
+    <div><h3>SKR Price + My Buys</h3><div class="small">Hover over a bubble, or tap it on mobile, to see estimated purchase details.</div></div>
+    <div class="chart-controls">
+     <select id="chartPeriod" aria-label="Price chart period">
+      <option value="30">30 days</option><option value="90" selected>90 days</option><option value="180">180 days</option>
+     </select>
+     <button class="button" id="refreshButton" type="button">↻ Refresh</button>
+    </div>
+   </div>
+   <canvas id="priceChart" aria-label="SKR historical price chart with detected purchase bubbles"></canvas>
+   <div class="legend"><span><i class="key"></i>SKR price in USD</span><span><i class="key blue"></i>Potential buys / qualifying SKR acquisitions</span></div>
+   <div class="chart-note" id="chartNote">Loading market price history and wallet activity...</div>
+   <div class="chart-error" id="chartError"></div>
+
+   <div class="bubble-detail" id="bubbleDetail" role="status" aria-live="polite">
+    <div class="detail-grid">
+     <div><div class="detail-label">Estimated buy value</div><div class="detail-value" id="detailSpend">—</div></div>
+     <div><div class="detail-label">SKR received</div><div class="detail-value" id="detailAmount">—</div></div>
+     <div><div class="detail-label">Estimated price</div><div class="detail-value" id="detailPrice">—</div></div>
+     <div><div class="detail-label">Purchase date</div><div class="detail-value" id="detailDate">—</div></div>
+     <div><div class="detail-label">Purchase time</div><div class="detail-value" id="detailTime">—</div></div>
+     <div><div class="detail-label">Market cap at purchase</div><div class="detail-value" id="detailMarketCap">Unavailable</div></div>
+    </div>
+    <div class="detail-label" id="detailMarketCapNote" style="margin-top:10px">Historical market-cap data is not available from the price history provider.</div>
+    <div class="detail-label" id="detailMethod" style="margin-top:8px">Estimates use available daily candle data.</div>
+   </div>
+  </div>
+
+  <div class="activity">
+   <div class="activity-head"><h4>Detected SKR Activity</h4><span class="small" id="buyCount">Scanning wallet...</span></div>
+   <div class="activity-list" id="buyList"><div class="empty">Loading wallet transactions...</div></div>
+  </div>
+
+  <div class="notice" id="balanceError"></div>
+  <div class="footerrow"><div class="small" id="lastUpdated">Waiting for data...</div><div class="small">Public on-chain data · USD estimates</div></div>
+ </div>
 </div>
-<div class="goal"><div class="goalrow"><div><strong>My SKR Goal</strong><div class="small">The journey to one million SKR.</div></div><div class="goalpercent" id="goalPercent">0%</div></div><div class="progress" role="progressbar" aria-label="Progress toward SKR goal" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progressTrack"><div class="progress-fill" id="progressFill"></div></div><div class="goalbottom"><span id="goalCurrent">— SKR saved</span><span>Goal: 1,000,000 SKR</span></div></div>
-<div class="chart-panel"><div class="chart-head"><div><h3>SKR Price + My Buys</h3><div class="small">Hover over a bubble, or tap it on mobile, to see estimated purchase details.</div></div><div class="chart-controls"><select id="chartPeriod" aria-label="Price chart period"><option value="30">30 days</option><option value="90" selected>90 days</option><option value="180">180 days</option></select><button class="button" id="refreshButton" type="button">↻ Refresh</button></div></div>
-<canvas id="priceChart" aria-label="SKR historical price chart with detected purchase bubbles"></canvas><div class="legend"><span><i class="key"></i>SKR price in USD</span><span><i class="key blue"></i>Potential buys / incoming SKR</span></div><div class="chart-note" id="chartNote">Loading market price history and wallet activity...</div><div class="chart-error" id="chartError"></div>
-<div class="bubble-detail" id="bubbleDetail" role="status" aria-live="polite"><div class="detail-grid"><div><div class="detail-label">Estimated spend</div><div class="detail-value" id="detailSpend">—</div></div><div><div class="detail-label">SKR received</div><div class="detail-value" id="detailAmount">—</div></div><div><div class="detail-label">Estimated price</div><div class="detail-value" id="detailPrice">—</div></div><div><div class="detail-label">Purchase date</div><div class="detail-value" id="detailDate">—</div></div><div><div class="detail-label">Purchase time</div><div class="detail-value" id="detailTime">—</div></div><div><div class="detail-label">Market cap at purchase</div><div class="detail-value" id="detailMarketCap">Unavailable</div></div></div><div class="detail-label" id="detailMarketCapNote" style="margin-top:10px">Historical market-cap data is not available from the price history provider.</div><div class="detail-label" id="detailMethod" style="margin-top:8px">Estimates use available daily candle data.</div></div>
-</div>
-<div class="activity"><div class="activity-head"><h4>Detected SKR Activity</h4><span class="small" id="buyCount">Scanning wallet...</span></div><div class="activity-list" id="buyList"><div class="empty">Loading wallet transactions...</div></div></div>
-<div class="notice" id="balanceError"></div><div class="footerrow"><div class="small" id="lastUpdated">Waiting for data...</div><div class="small">Public on-chain data · USD estimates</div></div>
-</div></div></section>
-<section id="about"><div class="container"><div class="heading"><div class="eyebrow">The mission</div><h2>Research. Focus. Build.</h2><p>An independent publisher focused on the Solana ecosystem and the long-term journey of building a personal SKR position.</p></div><div class="about-grid"><div class="about-card"><div class="eyebrow">01 / Ecosystem</div><h3>Solana</h3><p>Following the ecosystem and its evolving community.</p></div><div class="about-card"><div class="eyebrow">02 / Focus</div><h3>Mobile</h3><p>Keeping an eye on Solana Mobile and SKR.</p></div><div class="about-card"><div class="eyebrow">03 / Target</div><h3>1M SKR</h3><p>A personal savings milestone tracked on-chain.</p></div></div></div></section>
+</section>
+
+<section id="about">
+ <div class="container">
+  <div class="heading"><div class="eyebrow">The mission</div><h2>Research. Focus. Build.</h2><p>An independent publisher focused on the Solana ecosystem and the long-term journey of building a personal SKR position.</p></div>
+  <div class="about-grid">
+   <div class="about-card"><div class="eyebrow">01 / Ecosystem</div><h3>Solana</h3><p>Following the ecosystem and its evolving community.</p></div>
+   <div class="about-card"><div class="eyebrow">02 / Focus</div><h3>Mobile</h3><p>Keeping an eye on Solana Mobile and SKR.</p></div>
+   <div class="about-card"><div class="eyebrow">03 / Target</div><h3>1M SKR</h3><p>A personal savings milestone tracked on-chain.</p></div>
+  </div>
+ </div>
+</section>
 </main>
+
 <footer><div class="container footerrow2"><strong style="color:var(--text)">ArtDYOR</strong><span>There is no second best.</span><span>Personal tracker · Not financial advice</span></div></footer>
+
 <script>
 "use strict";
 
+// PERSONAL TRACKER CONFIGURATION
 const WALLET = "ARtC8hnL7MHrCbBkhuzxEyXbTf6QbjJkEuB1jXrSDyor";
 const SKR_MINT = "SKRbvo6Gf7GondiT3BbTfuRDPqLWei4j2Qy2NPGZhW3";
 const USDC_MINT = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v";
 const GOAL_SKR = 1000000;
 
-// Replace this placeholder with your newly rotated Helius key.
-// Do not paste the key into chats or public posts. A key in public HTML is visible to visitors.
-const HELIUS_API_KEY = "742f1882-4e4b-4b7f-a91b-02770a2ebf7c";
+// Replace this placeholder with your NEW rotated Helius key.
+// A key embedded in a public GitHub Pages site is visible to visitors.
+const HELIUS_API_KEY = "PASTE_YOUR_NEW_ROTATED_KEY_HERE";
 
 const RPCS = [
-  `https://mainnet.helius-rpc.com/?api-key=${encodeURIComponent(HELIUS_API_KEY)}`,
+  ...(HELIUS_API_KEY && !HELIUS_API_KEY.includes("PASTE_YOUR_")
+    ? [`https://mainnet.helius-rpc.com/?api-key=${encodeURIComponent(HELIUS_API_KEY)}`]
+    : []),
   "https://api.mainnet-beta.solana.com"
 ];
+
 const GECKO = "https://api.geckoterminal.com/api/v2";
 const REFRESH_MS = 120000;
-let rpcId=1,busy=false,chartCandles=[],chartBuys=[],chartPool=null,currentPrice=null,canvasPoints=[],latestBuys=[],poolPromise=null;
+
+let rpcId=1;
+let busy=false;
+let chartCandles=[];
+let chartBuys=[];
+let chartPool=null;
+let currentPrice=null;
+let canvasPoints=[];
+let latestBuys=[];
+let poolPromise=null;
+let selectedBuy=null;
+
 const $=id=>document.getElementById(id);
 const fmt=(n,digits=4)=>Number(n).toLocaleString("en-US",{maximumFractionDigits:digits});
 const usd=n=>Number.isFinite(n)?n.toLocaleString("en-US",{style:"currency",currency:"USD",maximumFractionDigits:2}):"Unavailable";
-function errorBox(id,message){const el=$(id);el.textContent=message||"";el.classList.toggle("visible",Boolean(message))}
+
+function errorBox(id,message){
+ const el=$(id);
+ el.textContent=message||"";
+ el.classList.toggle("visible",Boolean(message));
+}
+
 async function rpc(method,params){
  let lastError;
  for(const url of RPCS){
-  const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),12000);
+  const controller=new AbortController();
+  const timeout=setTimeout(()=>controller.abort(),12000);
   try{
-   const response=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({jsonrpc:"2.0",id:rpcId++,method,params}),signal:controller.signal});
+   const response=await fetch(url,{
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({jsonrpc:"2.0",id:rpcId++,method,params}),
+    signal:controller.signal
+   });
    if(!response.ok)throw new Error("RPC HTTP "+response.status);
    const data=await response.json();
    if(data.error)throw new Error(data.error.message||"RPC error");
    if(!("result"in data))throw new Error("Invalid RPC response");
    return data.result;
-  }catch(e){lastError=e;console.warn("Solana RPC failed:",e)}
-  finally{clearTimeout(timeout)}
+  }catch(e){
+   lastError=e;
+   console.warn("Solana RPC failed:",e);
+  }finally{
+   clearTimeout(timeout);
+  }
  }
  throw lastError||new Error("All RPC endpoints failed");
 }
+
 async function apiJson(url){
- const response=await fetch(url,{headers:{accept:"application/json;version=20230203"}});
+ const response=await fetch(url,{headers:{accept:"application/json"}});
  if(!response.ok)throw new Error("Market API HTTP "+response.status);
  return response.json();
 }
 
-// Wallet balances: check both Solana token programs.
+// Read native SOL and SKR token accounts from both supported token programs.
 async function fetchBalances(){
  const [sol,classic,token22]=await Promise.allSettled([
   rpc("getBalance",[WALLET,{commitment:"confirmed"}]),
-  rpc("getTokenAccountsByOwner",[WALLET,{programId:"TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"},{encoding:"jsonParsed",commitment:"confirmed"}]),
-  rpc("getTokenAccountsByOwner",[WALLET,{programId:"TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb"},{encoding:"jsonParsed",commitment:"confirmed"}])
+  rpc("getTokenAccountsByOwner",[
+   WALLET,
+   {programId:"TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"},
+   {encoding:"jsonParsed",commitment:"confirmed"}
+  ]),
+  rpc("getTokenAccountsByOwner",[
+   WALLET,
+   {programId:"TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb"},
+   {encoding:"jsonParsed",commitment:"confirmed"}
+  ])
  ]);
+
  const errors=[];
- if(sol.status==="fulfilled")$("solBalance").textContent=fmt(sol.value.value/1e9,9);else errors.push("SOL balance unavailable.");
+
+ if(sol.status==="fulfilled"){
+  $("solBalance").textContent=fmt(sol.value.value/1e9,9);
+ }else{
+  errors.push("SOL balance unavailable.");
+ }
+
  if(classic.status==="fulfilled"&&token22.status==="fulfilled"){
-  const accounts=[...classic.value.value,...token22.value.value].filter(a=>a.account?.data?.parsed?.info?.mint===SKR_MINT);
-  const balance=accounts.reduce((sum,a)=>sum+Number(a.account.data.parsed.info.tokenAmount.uiAmountString??"0"),0);
-  $("skrBalance").textContent=fmt(balance,6);$("goalCurrent").textContent=fmt(balance,6)+" SKR saved";
-  const pct=Math.min(100,balance/GOAL_SKR*100);$("goalPercent").textContent=fmt(pct,2)+"%";$("progressFill").style.width=pct+"%";$("progressTrack").setAttribute("aria-valuenow",String(pct));
-  $("positionValue").textContent=currentPrice!==null?usd(balance*currentPrice):"Price unavailable";
- }else errors.push("SKR balance unavailable.");
- $("balanceDot").className="dot "+(errors.length?"bad":"good");$("balanceStatus").textContent=errors.length?"Partially connected":"Live data connected";
- errorBox("balanceError",errors.length?errors.join(" ")+" The tracker will retry automatically.":"");
+  const accounts=[...classic.value.value,...token22.value.value]
+   .filter(a=>a.account?.data?.parsed?.info?.mint===SKR_MINT);
+
+  const balance=accounts.reduce((sum,a)=>{
+   const amount=a.account.data.parsed.info.tokenAmount.uiAmountString;
+   return sum+Number(amount??"0");
+  },0);
+
+  $("skrBalance").textContent=fmt(balance,6);
+  $("goalCurrent").textContent=fmt(balance,6)+" SKR saved";
+
+  const pct=Math.min(100,balance/GOAL_SKR*100);
+  $("goalPercent").textContent=fmt(pct,2)+"%";
+  $("progressFill").style.width=pct+"%";
+  $("progressTrack").setAttribute("aria-valuenow",String(pct));
+
+  $("positionValue").textContent=currentPrice!==null
+   ?usd(balance*currentPrice)
+   :"Price unavailable";
+ }else{
+  errors.push("SKR balance unavailable.");
+ }
+
+ $("balanceDot").className="dot "+(errors.length?"bad":"good");
+ $("balanceStatus").textContent=errors.length
+  ?"Partially connected"
+  :"Live data connected";
+
+ errorBox(
+  "balanceError",
+  errors.length?errors.join(" ")+" The tracker will retry automatically.":""
+ );
 }
 
-// Use the exact pool that was successfully tested in the browser.
+// Select a SKR pool, preferring a USDC quote pool and then liquidity.
 async function getPool(){
  if(chartPool)return chartPool;
- return chartPool={
-  address:"VY1ZQXjqBwvuWgVfTfhqanJe96GGoQrX7xZZDrWPGiT",
-  name:"Verified SKR pool",
-  base:SKR_MINT,
-  quote:""
- };
+ if(poolPromise)return poolPromise;
+
+ poolPromise=(async()=>{
+  const json=await apiJson(
+   `${GECKO}/networks/solana/tokens/${SKR_MINT}/pools?page=1`
+  );
+
+  const pools=(json.data||[]).map(item=>{
+   const a=item.attributes||{};
+   return{
+    address:a.address,
+    name:a.name||"",
+    liquidity:Number(a.reserve_in_usd||0),
+    base:a.base_token_address||"",
+    quote:a.quote_token_address||""
+   };
+  });
+
+  pools.sort((a,b)=>
+   ((b.quote===USDC_MINT)-(a.quote===USDC_MINT))||
+   (b.liquidity-a.liquidity)
+  );
+
+  if(!pools.length||!pools[0].address){
+   throw new Error("No SKR market pool returned.");
+  }
+
+  chartPool=pools[0];
+  return chartPool;
+ })();
+
+ try{
+  return await poolPromise;
+ }finally{
+  poolPromise=null;
+ }
 }
 
-// Current price and market cap are fetched separately from historical candles.
 async function fetchTokenMarket(){
- const priceEl=$("currentSkrPrice"),capEl=$("skrMarketCap"),priceNote=$("priceUpdatedNote"),capNote=$("marketCapNote");
+ const priceEl=$("currentSkrPrice");
+ const capEl=$("skrMarketCap");
+ const priceNote=$("priceUpdatedNote");
+ const capNote=$("marketCapNote");
+
  try{
-  const json=await apiJson(`${GECKO}/networks/solana/tokens/${SKR_MINT}/info`);
+  const json=await apiJson(
+   `${GECKO}/networks/solana/tokens/${SKR_MINT}/info`
+  );
+
   const a=json.data?.attributes||{};
   let price=Number(a.price_usd);
   const cap=Number(a.market_cap_usd);
+
   if(!Number.isFinite(price)||price<=0)price=null;
-  if(price===null&&chartCandles.length)price=chartCandles[chartCandles.length-1].close;
+
+  if(price===null&&chartCandles.length){
+   price=chartCandles[chartCandles.length-1].close;
+  }
+
   if(price!==null){
-   currentPrice=price;priceEl.textContent="$"+price.toLocaleString("en-US",{minimumFractionDigits:4,maximumFractionDigits:10});
-   priceNote.textContent=a.price_usd?"Latest reported token price":"Estimated from latest available daily candle";
-   const balance=Number(($("skrBalance").textContent||"").replace(/,/g,""));
-   $("positionValue").textContent=Number.isFinite(balance)?usd(balance*price):"Price unavailable";
-  }else{priceEl.textContent="Unavailable";priceNote.textContent="No usable price returned by provider"}
-  if(Number.isFinite(cap)&&cap>0){capEl.textContent=usd(cap);capNote.textContent="Provider-reported market capitalization"}
-  else{const fdv=Number(a.fdv_usd);if(Number.isFinite(fdv)&&fdv>0){capEl.textContent=usd(fdv);capNote.textContent="Fully diluted valuation (not circulating market cap)"}else{capEl.textContent="Unavailable";capNote.textContent="Provider did not report market cap"}}
+   currentPrice=price;
+   priceEl.textContent="$"+price.toLocaleString("en-US",{
+    minimumFractionDigits:4,
+    maximumFractionDigits:10
+   });
+
+   priceNote.textContent=a.price_usd
+    ?"Latest reported token price"
+    :"Estimated from latest available daily candle";
+
+   const balance=Number(
+    ($("skrBalance").textContent||"").replace(/,/g,"")
+   );
+
+   $("positionValue").textContent=Number.isFinite(balance)
+    ?usd(balance*price)
+    :"Price unavailable";
+  }else{
+   priceEl.textContent="Unavailable";
+   priceNote.textContent="No usable price returned by provider";
+  }
+
+  if(Number.isFinite(cap)&&cap>0){
+   capEl.textContent=usd(cap);
+   capNote.textContent="Provider-reported market capitalization";
+  }else{
+   const fdv=Number(a.fdv_usd);
+
+   if(Number.isFinite(fdv)&&fdv>0){
+    capEl.textContent=usd(fdv);
+    capNote.textContent="Fully diluted valuation (not circulating market cap)";
+   }else{
+    capEl.textContent="Unavailable";
+    capNote.textContent="Provider did not report market cap";
+   }
+  }
  }catch(e){
   console.warn("SKR token info request failed:",e);
-  if(chartCandles.length){const p=chartCandles[chartCandles.length-1].close;currentPrice=p;priceEl.textContent="$"+p.toLocaleString("en-US",{minimumFractionDigits:4,maximumFractionDigits:10});priceNote.textContent="Estimated from latest daily candle";const balance=Number(($("skrBalance").textContent||"").replace(/,/g,""));if(Number.isFinite(balance))$("positionValue").textContent=usd(balance*p)}
-  else{priceEl.textContent="Unavailable";priceNote.textContent="Could not retrieve token price"}
-  capEl.textContent="Unavailable";capNote.textContent="Market-cap data unavailable from provider";
+
+  if(chartCandles.length){
+   const p=chartCandles[chartCandles.length-1].close;
+   currentPrice=p;
+   priceEl.textContent="$"+p.toLocaleString("en-US",{
+    minimumFractionDigits:4,
+    maximumFractionDigits:10
+   });
+   priceNote.textContent="Estimated from latest daily candle";
+  }else{
+   priceEl.textContent="Unavailable";
+   priceNote.textContent="Could not retrieve token price";
+  }
+
+  capEl.textContent="Unavailable";
+  capNote.textContent="Market-cap data unavailable from provider";
  }
 }
 
 async function fetchCandles(days){
  const pool=await getPool();
- // The endpoint tested successfully without a token-side parameter, so use that same request.
- const url=`${GECKO}/networks/solana/pools/${pool.address}/ohlcv/day?aggregate=1&limit=${Number(days)}&currency=usd`;
- const json=await apiJson(url);
+ const tokenSide=pool.base===SKR_MINT?"base":"quote";
+
+ const json=await apiJson(
+  `${GECKO}/networks/solana/pools/${pool.address}/ohlcv/day?aggregate=1&limit=${Number(days)}&currency=usd&token=${tokenSide}`
+ );
+
  const list=json.data?.attributes?.ohlcv_list||[];
+
  const candles=list
   .filter(r=>Array.isArray(r)&&r.length>=5)
-  .map(r=>({time:Number(r[0]),open:Number(r[1]),high:Number(r[2]),low:Number(r[3]),close:Number(r[4]),volume:Number(r[5]||0)}))
-  .filter(c=>Number.isFinite(c.time)&&Number.isFinite(c.close)&&c.time>0&&c.close>0)
+  .map(r=>({
+   time:Number(r[0]),
+   open:Number(r[1]),
+   high:Number(r[2]),
+   low:Number(r[3]),
+   close:Number(r[4]),
+   volume:Number(r[5]||0)
+  }))
+  .filter(c=>c.time>0&&c.close>0)
   .sort((a,b)=>a.time-b.time);
- if(!candles.length)throw new Error("No historical price candles returned.");
- chartCandles=candles;chartPool=pool;
- currentPrice=candles[candles.length-1].close;
+
+ if(!candles.length){
+  throw new Error("No historical price candles returned.");
+ }
+
+ chartCandles=candles;
+
+ if(currentPrice===null){
+  currentPrice=candles[candles.length-1].close;
+ }
+
  return candles;
 }
+
 function nearestCandlePrice(timestamp){
  if(!chartCandles.length)return null;
- let nearest=chartCandles[0],distance=Math.abs(nearest.time-timestamp);
- for(const c of chartCandles){const d=Math.abs(c.time-timestamp);if(d<distance){nearest=c;distance=d}}
+
+ let nearest=chartCandles[0];
+ let distance=Math.abs(nearest.time-timestamp);
+
+ for(const c of chartCandles){
+  const d=Math.abs(c.time-timestamp);
+  if(d<distance){
+   nearest=c;
+   distance=d;
+  }
+ }
+
  return distance<=36*3600?nearest.close:null;
 }
+
 function ownerTokenAmount(list,mint,owner){
  let amount=0;
- for(const item of list||[])if(item.mint===mint&&item.owner===owner){
-  const decimals=Number(item.uiTokenAmount?.decimals||0),raw=Number(item.uiTokenAmount?.amount||"0");
-  amount+=raw/(10**decimals);
+
+ for(const item of list||[]){
+  if(item.mint===mint&&item.owner===owner){
+   const decimals=Number(item.uiTokenAmount?.decimals||0);
+   const raw=Number(item.uiTokenAmount?.amount||"0");
+   amount+=raw/(10**decimals);
+  }
  }
+
  return amount;
 }
+
+// Detect SKR increases where the wallet also spent SOL or USDC.
+// Values based on daily candles are estimates, not exact trade receipts.
 async function inspectSignature(info){
- const tx=await rpc("getTransaction",[info.signature,{encoding:"jsonParsed",commitment:"confirmed",maxSupportedTransactionVersion:0}]);
+ const tx=await rpc("getTransaction",[
+  info.signature,
+  {
+   encoding:"jsonParsed",
+   commitment:"confirmed",
+   maxSupportedTransactionVersion:0
+  }
+ ]);
+
  if(!tx||!tx.meta||tx.meta.err)return null;
+
  const meta=tx.meta;
- const before=ownerTokenAmount(meta.preTokenBalances,SKR_MINT,WALLET),after=ownerTokenAmount(meta.postTokenBalances,SKR_MINT,WALLET),delta=after-before;
+ const before=ownerTokenAmount(meta.preTokenBalances,SKR_MINT,WALLET);
+ const after=ownerTokenAmount(meta.postTokenBalances,SKR_MINT,WALLET);
+ const delta=after-before;
+
  if(delta<=0.000001)return null;
- const keys=tx.transaction?.message?.accountKeys||[],index=keys.findIndex(k=>(typeof k==="string"?k:k.pubkey)===WALLET);
+
+ const keys=tx.transaction?.message?.accountKeys||[];
+ const index=keys.findIndex(k=>
+  (typeof k==="string"?k:k.pubkey)===WALLET
+ );
+
  let solSpent=0;
+
  if(index>=0&&meta.preBalances?.[index]!=null&&meta.postBalances?.[index]!=null){
-  const lamportDelta=(meta.preBalances[index]-meta.postBalances[index])/1e9,fee=meta.fee/1e9;
+  const lamportDelta=(meta.preBalances[index]-meta.postBalances[index])/1e9;
+  const fee=(meta.fee||0)/1e9;
   solSpent=Math.max(0,lamportDelta-fee);
  }
- const usdcBefore=ownerTokenAmount(meta.preTokenBalances,USDC_MINT,WALLET),usdcAfter=ownerTokenAmount(meta.postTokenBalances,USDC_MINT,WALLET),usdcSpent=Math.max(0,usdcBefore-usdcAfter);
+
+ const usdcBefore=ownerTokenAmount(meta.preTokenBalances,USDC_MINT,WALLET);
+ const usdcAfter=ownerTokenAmount(meta.postTokenBalances,USDC_MINT,WALLET);
+ const usdcSpent=Math.max(0,usdcBefore-usdcAfter);
+
  if(solSpent<0.0001&&usdcSpent<0.01)return null;
- const timestamp=Number(tx.blockTime||info.blockTime||0),price=nearestCandlePrice(timestamp);
- return{signature:info.signature,timestamp,skr:delta,price,estimatedUsd:price?delta*price:null,solSpent,usdcSpent,source:price?"Estimated using nearest daily candle; not necessarily actual spend":"No matching historical candle"};
+
+ const timestamp=Number(tx.blockTime||info.blockTime||0);
+ const price=nearestCandlePrice(timestamp);
+
+ return{
+  signature:info.signature,
+  timestamp,
+  skr:delta,
+  price,
+  estimatedUsd:price!==null?delta*price:null,
+  solSpent,
+  usdcSpent,
+  source:price!==null
+   ?"Estimated value: SKR amount × nearest daily candle price; not exact trade spend."
+   :"No matching historical candle; USD value unavailable."
+ };
 }
+
 async function mapLimit(items,limit,fn){
- const out=new Array(items.length);let next=0;
- await Promise.all(Array.from({length:Math.min(limit,items.length)},async()=>{
-  while(true){const i=next++;if(i>=items.length)return;try{out[i]=await fn(items[i])}catch(e){console.warn("Transaction inspection failed",e);out[i]=null}}
- }));
+ const out=new Array(items.length);
+ let next=0;
+
+ await Promise.all(
+  Array.from({length:Math.min(limit,items.length)},async()=>{
+   while(true){
+    const i=next++;
+    if(i>=items.length)return;
+
+    try{
+     out[i]=await fn(items[i]);
+    }catch(e){
+     console.warn("Transaction inspection failed",e);
+     out[i]=null;
+    }
+   }
+  })
+ );
+
  return out;
 }
+
 async function fetchBuys(){
- const sigs=await rpc("getSignaturesForAddress",[WALLET,{limit:100,commitment:"confirmed"}]);
+ const sigs=await rpc("getSignaturesForAddress",[
+  WALLET,
+  {limit:100,commitment:"confirmed"}
+ ]);
+
  const txs=await mapLimit(sigs||[],4,inspectSignature);
- latestBuys=txs.filter(Boolean).sort((a,b)=>a.timestamp-b.timestamp);chartBuys=latestBuys;renderBuys(latestBuys);
- $("buyCount").textContent=`${latestBuys.length} detected`;return latestBuys;
+
+ latestBuys=txs.filter(Boolean).sort((a,b)=>a.timestamp-b.timestamp);
+ chartBuys=latestBuys;
+
+ renderBuys(latestBuys);
+ return latestBuys;
 }
+
 function renderBuys(buys){
- const list=$("buyList");list.replaceChildren();
+ const list=$("buyList");
+ list.replaceChildren();
+
  if(!buys.length){
-  const empty=document.createElement("div");empty.className="empty";
-  empty.textContent="No qualifying SKR acquisitions detected in the latest 100 wallet transactions. Incoming transfers without a SOL or USDC outflow may not appear.";
-  list.appendChild(empty);$("totalInvested").textContent="$0.00";return;
+  const empty=document.createElement("div");
+  empty.className="empty";
+  empty.textContent="No qualifying SKR acquisitions detected in the latest 100 wallet transactions. A purchase may be missed if the wallet's SOL/USDC outflow is not visible in the scanned transaction.";
+  list.appendChild(empty);
+  $("totalInvested").textContent="Unavailable";
+  return;
  }
+
  let total=0;
+ let knownValues=0;
+
  for(const buy of [...buys].reverse()){
-  if(buy.estimatedUsd!==null)total+=buy.estimatedUsd;
-  const row=document.createElement("div");row.className="activity-row";
-  const left=document.createElement("div"),title=document.createElement("div"),date=document.createElement("div");
-  title.className="activity-title";title.textContent=`+${fmt(buy.skr,4)} SKR`;
-  date.className="activity-date";date.textContent=buy.timestamp?new Date(buy.timestamp*1000).toLocaleString():"Time unavailable";
+  if(buy.estimatedUsd!==null){
+   total+=buy.estimatedUsd;
+   knownValues++;
+  }
+
+  const row=document.createElement("div");
+  row.className="activity-row";
+
+  const left=document.createElement("div");
+  const title=document.createElement("div");
+  const date=document.createElement("div");
+
+  title.className="activity-title";
+  title.textContent=`+${fmt(buy.skr,4)} SKR`;
+
+  date.className="activity-date";
+  date.textContent=buy.timestamp
+   ?new Date(buy.timestamp*1000).toLocaleString()
+   :"Time unavailable";
+
   left.append(title,date);
-  const right=document.createElement("div"),value=document.createElement("div");right.className="activity-right";
-  value.textContent=buy.estimatedUsd===null?"USD estimate unavailable":usd(buy.estimatedUsd);right.append(value);
-  row.append(left,right);row.style.cursor="pointer";row.setAttribute("role","button");row.tabIndex=0;
+
+  const right=document.createElement("div");
+  const value=document.createElement("div");
+
+  right.className="activity-right";
+  value.textContent=buy.estimatedUsd===null
+   ?"USD estimate unavailable"
+   :usd(buy.estimatedUsd);
+
+  right.append(value);
+  row.append(left,right);
+  row.style.cursor="pointer";
+  row.setAttribute("role","button");
+  row.setAttribute("aria-label",`Show details for ${fmt(buy.skr,4)} SKR acquisition`);
+  row.tabIndex=0;
+
   row.addEventListener("click",()=>showBuy(buy));
-  row.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();showBuy(buy)}});
+  row.addEventListener("keydown",e=>{
+   if(e.key==="Enter"||e.key===" "){
+    e.preventDefault();
+    showBuy(buy);
+   }
+  });
+
   list.appendChild(row);
  }
- $("totalInvested").textContent=usd(total);
+
+ $("totalInvested").textContent=knownValues?usd(total):"Unavailable";
 }
-function bubbleRadius(amount){if(!Number.isFinite(amount)||amount<=0)return 5;if(amount>100)return Math.min(25,10+Math.sqrt(amount-100)*.65);return Math.max(5,Math.sqrt(amount)*.65)}
+
+function bubbleRadius(amount){
+ if(!Number.isFinite(amount)||amount<=0)return 5;
+ if(amount>100)return Math.min(25,10+Math.sqrt(amount-100)*.65);
+ return Math.max(5,Math.sqrt(amount)*.65);
+}
+
 function drawChart(){
- const canvas=$("priceChart"),rect=canvas.getBoundingClientRect(),cw=Math.max(300,rect.width),ch=Math.max(240,rect.height),dpr=window.devicePixelRatio||1;
- canvas.width=Math.round(cw*dpr);canvas.height=Math.round(ch*dpr);
- const ctx=canvas.getContext("2d");ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,cw,ch);canvasPoints=[];
- if(!chartCandles.length){ctx.fillStyle="#969cab";ctx.font="13px system-ui";ctx.fillText("Price history is currently unavailable.",18,30);return}
- const pad={left:66,right:16,top:24,bottom:34},w=cw-pad.left-pad.right,h=ch-pad.top-pad.bottom;
- const minT=chartCandles[0].time,maxT=chartCandles[chartCandles.length-1].time,prices=chartCandles.map(c=>c.close);
- const minP=Math.min(...prices)*.94,maxP=Math.max(...prices)*1.06,rangeT=Math.max(1,maxT-minT),rangeP=Math.max(1e-8,maxP-minP);
- const x=t=>pad.left+(t-minT)/rangeT*w,y=p=>pad.top+(1-(p-minP)/rangeP)*h;
- ctx.font="10px system-ui";ctx.fillStyle="#969cab";ctx.strokeStyle="rgba(255,255,255,.09)";
- for(let i=0;i<=4;i++){const yy=pad.top+h*i/4,p=maxP-rangeP*i/4;ctx.beginPath();ctx.moveTo(pad.left,yy);ctx.lineTo(cw-pad.right,yy);ctx.stroke();ctx.textAlign="right";ctx.fillText("$"+p.toFixed(p<.01?5:3),pad.left-8,yy+3)}
- ctx.beginPath();chartCandles.forEach((c,i)=>i?ctx.lineTo(x(c.time),y(c.close)):ctx.moveTo(x(c.time),y(c.close)));
- ctx.strokeStyle="#b8ff65";ctx.lineWidth=2;ctx.lineJoin="round";ctx.stroke();
- const last=chartCandles[chartCandles.length-1];ctx.lineTo(x(last.time),pad.top+h);ctx.lineTo(x(minT),pad.top+h);ctx.closePath();ctx.fillStyle="rgba(184,255,101,.055)";ctx.fill();
- ctx.fillStyle="#969cab";ctx.textAlign="left";ctx.fillText(new Date(minT*1000).toLocaleDateString(undefined,{month:"short",day:"numeric"}),pad.left,pad.top+h+23);
- ctx.textAlign="right";ctx.fillText(new Date(maxT*1000).toLocaleDateString(undefined,{month:"short",day:"numeric"}),cw-pad.right,pad.top+h+23);
+ // Keep a selected bubble open through refreshes and window resizes.
+ const canvas=$("priceChart");
+ const rect=canvas.getBoundingClientRect();
+ const cw=Math.max(300,rect.width);
+ const ch=Math.max(240,rect.height);
+ const dpr=window.devicePixelRatio||1;
+
+ canvas.width=Math.round(cw*dpr);
+ canvas.height=Math.round(ch*dpr);
+
+ const ctx=canvas.getContext("2d");
+ ctx.setTransform(dpr,0,0,dpr,0,0);
+ ctx.clearRect(0,0,cw,ch);
+ canvasPoints=[];
+
+ if(!chartCandles.length){
+  ctx.fillStyle="#969cab";
+  ctx.font="13px system-ui";
+  ctx.fillText("Price history is currently unavailable.",18,30);
+  hideBuy();
+  return;
+ }
+
+ const pad={left:66,right:16,top:24,bottom:34};
+ const w=cw-pad.left-pad.right;
+ const h=ch-pad.top-pad.bottom;
+ const minT=chartCandles[0].time;
+ const maxT=chartCandles[chartCandles.length-1].time;
+ const prices=chartCandles.map(c=>c.close);
+ const minP=Math.min(...prices)*.94;
+ const maxP=Math.max(...prices)*1.06;
+ const rangeT=Math.max(1,maxT-minT);
+ const rangeP=Math.max(1e-8,maxP-minP);
+ const x=t=>pad.left+(t-minT)/rangeT*w;
+ const y=p=>pad.top+(1-(p-minP)/rangeP)*h;
+
+ ctx.font="10px system-ui";
+ ctx.fillStyle="#969cab";
+ ctx.strokeStyle="rgba(255,255,255,.09)";
+
+ for(let i=0;i<=4;i++){
+  const yy=pad.top+h*i/4;
+  const p=maxP-rangeP*i/4;
+
+  ctx.beginPath();
+  ctx.moveTo(pad.left,yy);
+  ctx.lineTo(cw-pad.right,yy);
+  ctx.stroke();
+
+  ctx.textAlign="right";
+  ctx.fillText("$"+p.toFixed(p<.01?5:3),pad.left-8,yy+3);
+ }
+
+ ctx.beginPath();
+
+ chartCandles.forEach((c,i)=>
+  i?ctx.lineTo(x(c.time),y(c.close)):ctx.moveTo(x(c.time),y(c.close))
+ );
+
+ ctx.strokeStyle="#b8ff65";
+ ctx.lineWidth=2;
+ ctx.lineJoin="round";
+ ctx.stroke();
+
+ const last=chartCandles[chartCandles.length-1];
+
+ ctx.lineTo(x(last.time),pad.top+h);
+ ctx.lineTo(x(minT),pad.top+h);
+ ctx.closePath();
+ ctx.fillStyle="rgba(184,255,101,.055)";
+ ctx.fill();
+
+ ctx.fillStyle="#969cab";
+ ctx.textAlign="left";
+ ctx.fillText(
+  new Date(minT*1000).toLocaleDateString(undefined,{month:"short",day:"numeric"}),
+  pad.left,pad.top+h+23
+ );
+
+ ctx.textAlign="right";
+ ctx.fillText(
+  new Date(maxT*1000).toLocaleDateString(undefined,{month:"short",day:"numeric"}),
+  cw-pad.right,pad.top+h+23
+ );
+
  for(const buy of chartBuys){
-  if(!buy.timestamp||!buy.price||buy.estimatedUsd===null||buy.timestamp<minT||buy.timestamp>maxT)continue;
-  const xx=x(buy.timestamp),yy=y(buy.price),r=bubbleRadius(buy.estimatedUsd);
-  ctx.beginPath();ctx.arc(xx,yy,r,0,Math.PI*2);ctx.fillStyle="rgba(139,233,253,.78)";ctx.fill();
-  ctx.strokeStyle="#08090c";ctx.lineWidth=1.5;ctx.stroke();canvasPoints.push({x:xx,y:yy,r,buy});
+  if(
+   !buy.timestamp||
+   buy.price===null||
+   buy.estimatedUsd===null||
+   buy.timestamp<minT||
+   buy.timestamp>maxT
+  )continue;
+
+  const xx=x(buy.timestamp);
+  const yy=y(buy.price);
+  const r=bubbleRadius(buy.estimatedUsd);
+
+  ctx.beginPath();
+  ctx.arc(xx,yy,r,0,Math.PI*2);
+  ctx.fillStyle="rgba(139,233,253,.78)";
+  ctx.fill();
+  ctx.strokeStyle="#08090c";
+  ctx.lineWidth=1.5;
+  ctx.stroke();
+
+  canvasPoints.push({x:xx,y:yy,r,buy});
+ }
+
+ if(selectedBuy){
+  const point=canvasPoints.find(p=>p.buy.signature===selectedBuy.signature);
+  if(point){
+   showBuy(point.buy,point);
+  }else{
+   hideBuy();
+  }
  }
 }
+
 function showBuy(buy,point=null){
- const tip=$("bubbleDetail"),canvas=$("priceChart"),panel=canvas.closest(".chart-panel"),stamp=buy.timestamp?new Date(buy.timestamp*1000):null;
- $("detailSpend").textContent=buy.estimatedUsd===null?"Unavailable":usd(buy.estimatedUsd);
+ selectedBuy=buy;
+
+ const tip=$("bubbleDetail");
+ const canvas=$("priceChart");
+ const panel=canvas.closest(".chart-panel");
+ const stamp=buy.timestamp?new Date(buy.timestamp*1000):null;
+
+ $("detailSpend").textContent=buy.estimatedUsd===null
+  ?"Unavailable"
+  :usd(buy.estimatedUsd);
+
  $("detailAmount").textContent=fmt(buy.skr,6)+" SKR";
- $("detailPrice").textContent=buy.price===null?"Unavailable":"$"+buy.price.toFixed(8);
- $("detailDate").textContent=stamp?stamp.toLocaleDateString(undefined,{year:"numeric",month:"short",day:"numeric"}):"Unavailable";
- $("detailTime").textContent=stamp?stamp.toLocaleTimeString(undefined,{hour:"numeric",minute:"2-digit",second:"2-digit",timeZoneName:"short"}):"Unavailable";
+
+ $("detailPrice").textContent=buy.price===null
+  ?"Unavailable"
+  :"$"+buy.price.toFixed(8);
+
+ $("detailDate").textContent=stamp
+  ?stamp.toLocaleDateString(undefined,{year:"numeric",month:"short",day:"numeric"})
+  :"Unavailable";
+
+ $("detailTime").textContent=stamp
+  ?stamp.toLocaleTimeString(undefined,{hour:"numeric",minute:"2-digit",second:"2-digit",timeZoneName:"short"})
+  :"Unavailable";
+
  $("detailMarketCap").textContent="Unavailable";
  $("detailMarketCapNote").textContent="Historical circulating supply and market-cap snapshots are not available, so no value is guessed.";
  $("detailMethod").textContent=buy.source||"Estimated from available market data";
+
  tip.classList.add("visible");
+
  if(point){
-  let left=canvas.offsetLeft+point.x+point.r+12,top=canvas.offsetTop+point.y-20;
-  const maxLeft=panel.clientWidth-tip.offsetWidth-12;left=Math.max(12,Math.min(left,maxLeft));
-  if(top+tip.offsetHeight>panel.clientHeight-8)top=Math.max(68,canvas.offsetTop+point.y-tip.offsetHeight-12);
-  tip.style.left=left+"px";tip.style.top=Math.max(65,top)+"px";
- }else{tip.style.left="12px";tip.style.top="75px"}
+  const panelRect=panel.getBoundingClientRect();
+  const canvasRect=canvas.getBoundingClientRect();
+
+  let left=(canvasRect.left-panelRect.left)+point.x+point.r+12;
+  let top=(canvasRect.top-panelRect.top)+point.y-20;
+
+  const tipWidth=tip.offsetWidth;
+  const tipHeight=tip.offsetHeight;
+  const maxLeft=panel.clientWidth-tipWidth-12;
+
+  left=Math.max(12,Math.min(left,maxLeft));
+
+  if(top+tipHeight>panel.clientHeight-8){
+   top=Math.max(68,(canvasRect.top-panelRect.top)+point.y-tipHeight-12);
+  }
+
+  tip.style.left=left+"px";
+  tip.style.top=Math.max(65,top)+"px";
+ }else{
+  tip.style.left="12px";
+  tip.style.top="75px";
+ }
 }
-function hideBuy(){$("bubbleDetail").classList.remove("visible")}
+
+function hideBuy(){
+ selectedBuy=null;
+ $("bubbleDetail").classList.remove("visible");
+}
+
 function nearestBubble(event){
- const rect=$("priceChart").getBoundingClientRect(),px=event.clientX-rect.left,py=event.clientY-rect.top;
- let nearest=null,distance=Infinity;
- for(const p of canvasPoints){const d=Math.hypot(p.x-px,p.y-py);if(d<distance&&d<Math.max(22,p.r+10)){nearest=p;distance=d}}
+ const rect=$("priceChart").getBoundingClientRect();
+ const px=event.clientX-rect.left;
+ const py=event.clientY-rect.top;
+
+ let nearest=null;
+ let distance=Infinity;
+
+ for(const p of canvasPoints){
+  const d=Math.hypot(p.x-px,p.y-py);
+
+  if(d<distance&&d<Math.max(22,p.r+10)){
+   nearest=p;
+   distance=d;
+  }
+ }
+
  return nearest;
 }
-$("priceChart").addEventListener("mousemove",event=>{const point=nearestBubble(event);$("priceChart").style.cursor=point?"pointer":"default";if(point)showBuy(point.buy,point);else hideBuy()});
-$("priceChart").addEventListener("mouseleave",hideBuy);
-$("priceChart").addEventListener("click",event=>{const point=nearestBubble(event);if(point)showBuy(point.buy,point);else hideBuy()});
+
+const chartCanvas=$("priceChart");
+
+chartCanvas.addEventListener("mousemove",event=>{
+ const point=nearestBubble(event);
+ chartCanvas.style.cursor=point?"pointer":"default";
+
+ if(point){
+  showBuy(point.buy,point);
+ }else{
+  hideBuy();
+ }
+});
+
+chartCanvas.addEventListener("mouseleave",()=>{
+ if(window.matchMedia("(hover: hover)").matches){
+  hideBuy();
+ }
+});
+
+// Pointer events allow taps on touchscreens as well as clicks with a mouse.
+chartCanvas.addEventListener("pointerdown",event=>{
+ if(event.pointerType==="touch"){
+  const point=nearestBubble(event);
+  if(point){
+   event.preventDefault();
+   showBuy(point.buy,point);
+  }else{
+   hideBuy();
+  }
+ }
+});
+
+chartCanvas.addEventListener("click",event=>{
+ const point=nearestBubble(event);
+ if(point){
+  showBuy(point.buy,point);
+ }else if(event.detail!==0){
+  hideBuy();
+ }
+});
 
 async function refreshAll(){
  if(busy)return;
- busy=true;$("refreshButton").disabled=true;$("refreshButton").textContent="Refreshing...";
+
+ busy=true;
+ $("refreshButton").disabled=true;
+ $("refreshButton").textContent="Refreshing...";
+
  try{
-  // Keep wallet and market requests independent: price API trouble must not break balances.
-  const results=await Promise.allSettled([fetchBalances(),fetchCandles($("chartPeriod").value)]);
-  const candleResult=results[1];
-  if(candleResult.status==="fulfilled"){
-   errorBox("chartError","");
-   $("chartNote").textContent=`Price data: GeckoTerminal. Pool: ${chartPool?.name||chartPool?.address||"selected SKR pool"}. Daily candles and purchase values are estimates.`;
-  }else{
-   console.error("Price history request failed:",candleResult.reason);
-   $("chartNote").textContent="Market price history unavailable.";
-   errorBox("chartError",`Could not load SKR price history: ${candleResult.reason?.message||"unknown error"}. Try Refresh again later.`);
-  }
+  const candleTask=fetchCandles($("chartPeriod").value);
+
+  await Promise.allSettled([
+   fetchBalances(),
+   candleTask
+  ]);
+
   await fetchTokenMarket();
-  try{await fetchBuys()}catch(e){console.error("Buy detection failed:",e);$("buyCount").textContent="Temporarily unavailable";$("buyList").innerHTML='<div class="empty">Could not scan recent transactions. Try again later.</div>'}
+
+  if(chartCandles.length){
+   errorBox("chartError","");
+   $("chartNote").textContent=
+    `Price data: GeckoTerminal. Pool: ${chartPool?.name||chartPool?.address||"selected SKR pool"}. Daily candles and estimated acquisition values are approximate.`;
+  }else{
+   $("chartNote").textContent="Market price history unavailable.";
+   errorBox("chartError","Could not load SKR price history. Try again later.");
+  }
+
+  try{
+   await fetchBuys();
+  }catch(e){
+   console.error("Buy detection failed:",e);
+   $("buyCount").textContent="Temporarily unavailable";
+   $("buyList").replaceChildren();
+
+   const empty=document.createElement("div");
+   empty.className="empty";
+   empty.textContent="Could not scan recent transactions. Check the RPC connection and try again.";
+   $("buyList").appendChild(empty);
+  }
+
   drawChart();
   $("lastUpdated").textContent="Last checked: "+new Date().toLocaleTimeString();
+
  }catch(e){
   console.error("Refresh failed:",e);
-  errorBox("chartError","Some data could not be loaded. Press Refresh to try again.");
+  errorBox("chartError","Some market data could not be loaded. Press Refresh to try again.");
   drawChart();
  }finally{
-  busy=false;$("refreshButton").disabled=false;$("refreshButton").textContent="↻ Refresh";
+  busy=false;
+  $("refreshButton").disabled=false;
+  $("refreshButton").textContent="↻ Refresh";
  }
 }
+
 $("refreshButton").addEventListener("click",refreshAll);
+
 $("chartPeriod").addEventListener("change",async()=>{
  try{
   await fetchCandles($("chartPeriod").value);
   await fetchTokenMarket();
   drawChart();
-  $("chartNote").textContent="Historical market candles loaded. Purchase prices are estimates.";
+
+  $("chartNote").textContent="Historical market candles loaded. Purchase values are estimates.";
   errorBox("chartError","");
  }catch(e){
-  console.error("Chart period request failed:",e);
-  errorBox("chartError",`Could not load that chart period: ${e.message||"unknown error"}. Try again later.`);
+  console.error(e);
+  errorBox("chartError","Could not load that chart period. Try again later.");
  }
 });
+
 window.addEventListener("resize",drawChart);
-refreshAll();setInterval(refreshAll,REFRESH_MS);
+
+refreshAll();
+setInterval(refreshAll,REFRESH_MS);
 </script>
 </body>
 </html>
