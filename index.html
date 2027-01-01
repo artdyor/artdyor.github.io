@@ -658,22 +658,26 @@ async function fetchCandles(days){
  return candles;
 }
 
+
 function nearestCandlePrice(timestamp){
  if(!chartCandles.length)return null;
 
- let nearest=chartCandles[0];
- let distance=Math.abs(nearest.time-timestamp);
+ const interval=$("chartInterval").value;
 
- for(const c of chartCandles){
-  const d=Math.abs(c.time-timestamp);
-  if(d<distance){
-   nearest=c;
-   distance=d;
-  }
- }
+ const intervalSeconds={
+  "4h":4*3600,
+  "1d":24*3600
+ }[interval];
 
- return distance<=36*3600?nearest.close:null;
+ if(!intervalSeconds)return null;
+
+ const candleTime=Math.floor(timestamp/intervalSeconds)*intervalSeconds;
+
+ const candle=chartCandles.find(c=>c.time===candleTime);
+
+ return candle?candle.close:null;
 }
+
 
 // Detect SKR increases where the wallet also spent SOL or USDC.
 
