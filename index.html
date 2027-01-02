@@ -195,15 +195,7 @@ footer{border-top:1px solid var(--border);padding:25px 0;color:var(--muted);font
 </div>
 
 <canvas id="priceChart" aria-label="SKR historical price chart with detected purchase bubbles"></canvas>
-
-<div class="legend">
-  <span><i class="key"></i>SKR price in USD</span>
-  <span><i class="key blue"></i>Potential buys / qualifying SKR acquisitions</span>
-</div>
-
-<div class="chart-note" id="chartNote">Loading market price history and wallet activity...</div>
-<div class="chart-error" id="chartError"></div>
-
+    
 <div class="rsi-panel">
   <div class="rsi-heading">
     <strong>RSI (14)</strong>
@@ -212,6 +204,13 @@ footer{border-top:1px solid var(--border);padding:25px 0;color:var(--muted);font
   <canvas id="rsiChart" aria-label="SKR 14-period Relative Strength Index chart"></canvas>
 </div>
     
+<div class="legend">
+  <span><i class="key"></i>SKR price in USD</span>
+  <span><i class="key blue"></i>Potential buys / qualifying SKR acquisitions</span>
+</div>
+
+<div class="chart-note" id="chartNote">Loading market price history and wallet activity...</div>
+<div class="chart-error" id="chartError"></div>
 
    <div class="bubble-detail" id="bubbleDetail" role="status" aria-live="polite">
     <div class="detail-grid">
