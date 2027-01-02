@@ -391,11 +391,6 @@ async function fetchBalances(){
 
   $("skrBalance").textContent=fmt(balance,6);
 
-  const pct=Math.min(100,balance/GOAL_SKR*100);
-  $("goalPercent").textContent=fmt(pct,2)+"%";
-  $("progressFill").style.width=pct+"%";
-  $("progressTrack").setAttribute("aria-valuenow",String(pct));
-
   $("positionValue").textContent=currentPrice!==null
    ?usd(balance*currentPrice)
    :"Price unavailable";
