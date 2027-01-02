@@ -513,6 +513,7 @@ if($("solBalance")) $("solBalance").textContent=fmt(sol.value.value/1e9,9); }els
 const SHARE_PRICE_SCALE = 1_000_000_000n;
 const SKR_DECIMALS = 6;
 
+
 async function fetchStakingData() {
   const [configResult, stakeResult] = await Promise.all([
     rpc("getAccountInfo", [
@@ -526,12 +527,61 @@ async function fetchStakingData() {
   ]);
 
   if (!configResult.value || !stakeResult.value) {
-    throw new Error("Staking account not found.");
+    throw new Error("Could not retrieve SKR staking accounts.");
   }
 
-  // Account decoding must use the verified on-chain layout.
-  // Do not display guessed staking values.
-  console.log("SKR staking accounts retrieved successfully.");
+  const decodeAccount = (account) => {
+    const encoded = account.data?.[0];
+    if (!encoded) throw new Error("Missing account data.");
+
+    const binary = atob(encoded);
+    return Uint8Array.from(binary, c => c.charCodeAt(0));
+  };
+
+  const configBytes = decodeAccount(configResult.value);
+  const stakeBytes = decodeAccount(stakeResult.value);
+
+  // Anchor accounts begin with an 8-byte discriminator.
+  // StakeConfig sharePrice: u128 after discriminator,
+  // bump and four 32-byte public keys.
+  const readU128LE = (bytes, offset) => {
+    let result = 0n;
+    for (let i = 15; i >= 0; i--) {
+      result = (result << 8n) | BigInt(bytes[offset + i]);
+    }
+    return result;
+  };
+
+  const sharePrice = readU128LE(configBytes, 8 + 1 + 32 + 32);
+
+  // UserStake: discriminator, bump, three public keys,
+  // then shares (u128) and cost_basis (u128).
+  const sharesOffset = 8 + 1 + 32 + 32 + 32;
+  const shares = readU128LE(stakeBytes, sharesOffset);
+
+  // The official sample uses 6 SKR decimals and a 1e9
+  // share-price scale to convert shares into SKR.
+  const rawStaked = sharePrice === 0n
+    ? 0n
+    : (shares * sharePrice) / SHARE_PRICE_SCALE;
+
+  const staked = Number(rawStaked) / (10 ** SKR_DECIMALS);
+
+  $("stakedSkr").textContent = staked.toLocaleString("en-US", {
+    maximumFractionDigits: 6
+  });
+
+  const walletText = $("skrBalance").textContent.replace(/,/g, "");
+  const walletBalance = Number(walletText);
+  $("totalSkrHoldings").textContent =
+    Number.isFinite(walletBalance)
+      ? (walletBalance + staked).toLocaleString("en-US", {
+          maximumFractionDigits: 6
+        })
+      : "Unavailable";
+
+  // Lifetime rewards cannot safely be inferred from shares alone.
+  $("stakingRewards").textContent = "Not verified";
 }
 
 // Select a SKR pool, preferring a USDC quote pool and then liquidity.
