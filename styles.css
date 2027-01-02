@@ -584,3 +584,24 @@ footer {
     font-size: 12px;
   }
 }
+
+/* Keep staking values compact in one row */
+.staking-panel .staking-stats {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 12px;
+}
+
+.staking-panel .staking-stats > div {
+  min-width: 0;
+}
+
+.staking-panel .staking-head {
+  flex-direction: row;
+}
+
+@media (max-width: 480px) {
+  .staking-panel .staking-stats {
+    gap: 6px;
+  }
+}
