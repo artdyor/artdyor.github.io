@@ -126,6 +126,68 @@ footer{border-top:1px solid var(--border);padding:25px 0;color:var(--muted);font
   grid-column: 1 / -1;
 }
 
+/* Compact SKR staking layout */
+.staking-panel {
+  margin: 0 0 18px;
+  padding: 14px 16px;
+  background: var(--panel, #111319);
+  border: 1px solid var(--border, rgba(255,255,255,.10));
+  border-radius: 14px;
+}
+
+.staking-head {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.staking-head h3 {
+  margin: 0;
+  font-size: 15px;
+}
+
+.staking-head span {
+  color: var(--muted, #969cab);
+  font-size: 12px;
+}
+
+.staking-panel .staking-stats {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 12px;
+}
+
+.staking-panel .staking-stats > div {
+  min-width: 0;
+}
+
+.staking-panel .staking-stats .stat-label {
+  margin: 0 0 5px;
+  font-size: 12px;
+}
+
+.staking-panel .staking-stats .stat-value {
+  font-size: clamp(12px, 2vw, 17px);
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 480px) {
+  .staking-panel {
+    padding: 12px;
+  }
+
+  .staking-panel .staking-stats {
+    gap: 6px;
+  }
+
+  .staking-panel .staking-stats .stat-value {
+    font-size: 12px;
+  }
+}
+
 </style>
 </head>
 <body>
