@@ -82,6 +82,10 @@ section{padding:65px 0;scroll-margin-top:80px}
 .chart-head h3{margin:0;font-size:17px}
 .chart-controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 select,.button{background:linear-gradient(135deg,var(--panel2) 0%,rgba(24,27,35,.8) 100%);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:8px 11px;font-size:12px;backdrop-filter:blur(10px);transition:all .3s ease}
+select{cursor:pointer}
+select option{background:var(--panel);color:var(--text);padding:8px}
+select:hover{border-color:rgba(184,255,101,.4)}
+select:focus{outline:none;border-color:var(--green);box-shadow:0 0 0 3px rgba(184,255,101,.1)}
 .button{cursor:pointer;font-weight:750;position:relative;overflow:hidden}
 .button::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(184,255,101,.1),transparent);opacity:0;transition:opacity .3s ease}
 .button:hover{border-color:var(--green);color:var(--green);box-shadow:0 4px 16px rgba(184,255,101,.2)}
@@ -1371,13 +1375,48 @@ for(const buy of chartBuys){
   const yy=y(buy.price);
   const r=bubbleRadius(buy.estimatedUsd);
 
+  // Draw elegant connecting line from bubble to price line
+  ctx.save();
+  ctx.strokeStyle="rgba(139,233,253,.3)";
+  ctx.lineWidth=1.5;
+  ctx.setLineDash([4,4]);
+  ctx.beginPath();
+  ctx.moveTo(xx,yy);
+  ctx.lineTo(xx,pad.top+h);
+  ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.restore();
+
+  // Draw outer glow ring
+  const gradient=ctx.createRadialGradient(xx,yy,0,xx,yy,r+8);
+  gradient.addColorStop(0,"rgba(139,233,253,0)");
+  gradient.addColorStop(0.7,"rgba(139,233,253,.15)");
+  gradient.addColorStop(1,"rgba(139,233,253,0)");
+  ctx.fillStyle=gradient;
+  ctx.beginPath();
+  ctx.arc(xx,yy,r+8,0,Math.PI*2);
+  ctx.fill();
+
+  // Draw bubble with gradient
+  const bubbleGradient=ctx.createRadialGradient(xx-r*.3,yy-r*.3,0,xx,yy,r);
+  bubbleGradient.addColorStop(0,"rgba(139,233,253,.95)");
+  bubbleGradient.addColorStop(1,"rgba(139,233,253,.7)");
+
   ctx.beginPath();
   ctx.arc(xx,yy,r,0,Math.PI*2);
-  ctx.fillStyle="rgba(139,233,253,.78)";
+  ctx.fillStyle=bubbleGradient;
   ctx.fill();
-  ctx.strokeStyle="#08090c";
-  ctx.lineWidth=1.5;
+
+  // Add elegant border
+  ctx.strokeStyle="rgba(139,233,253,.9)";
+  ctx.lineWidth=2;
   ctx.stroke();
+
+  // Add inner highlight
+  ctx.beginPath();
+  ctx.arc(xx-r*.25,yy-r*.25,r*.35,0,Math.PI*2);
+  ctx.fillStyle="rgba(255,255,255,.25)";
+  ctx.fill();
 
   canvasPoints.push({x:xx,y:yy,r,buy});
  }
