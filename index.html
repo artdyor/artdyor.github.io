@@ -896,12 +896,13 @@ function drawChart(){
  const h=ch-pad.top-pad.bottom;
  const minT=chartCandles[0].time;
  const maxT=chartCandles[chartCandles.length-1].time;
-const prices=chartCandles.map(c=>c.close); const maxP=Math.max(...prices)*1.06;
- const rangeT=Math.max(1,maxT-minT);
- const rangeP=Math.max(1e-8,maxP-minP);
- const x=t=>pad.left+(t-minT)/rangeT*w;
- const y=p=>pad.top+(1-(p-minP)/rangeP)*h;
-
+const prices=chartCandles.map(c=>c.close);
+const minP=Math.min(...prices)*.94;
+const maxP=Math.max(...prices)*1.06;
+const rangeT=Math.max(1,maxT-minT);
+const rangeP=Math.max(1e-8,maxP-minP);
+const x=t=>pad.left+(t-minT)/rangeT*w;
+const y=p=>pad.top+(1-(p-minP)/rangeP)*h;
  ctx.font="10px system-ui";
  ctx.fillStyle="#969cab";
  ctx.strokeStyle="rgba(255,255,255,.09)";
