@@ -494,6 +494,7 @@ let canvasPoints=[];
 let latestBuys=[];
 let poolPromise=null;
 let selectedBuy=null;
+let walletSkrBalance=0;
 
 const $=id=>document.getElementById(id);
 const fmt=(n,digits=4)=>Number(n).toLocaleString("en-US",{maximumFractionDigits:digits});
@@ -602,11 +603,14 @@ if($("solBalance")) $("solBalance").textContent=fmt(sol.value.value/1e9,9); }els
    return sum+Number(amount??"0");
   },0);
 
-  $("skrBalance").textContent=fmt(balance,6);
+  walletSkrBalance=balance;
 
-  $("positionValue").textContent=currentPrice!==null
-   ?usd(balance*currentPrice)
-   :"Price unavailable";
+  // Update portfolio value if available
+  if($("positionValue")){
+   $("positionValue").textContent=currentPrice!==null
+    ?usd(balance*currentPrice)
+    :"Price unavailable";
+  }
  }else{
   errors.push("SKR balance unavailable.");
  }
@@ -676,11 +680,15 @@ async function fetchStakingData() {
       $("stakedSkr").textContent = "0";
       $("stakingRewards").textContent = "N/A";
 
-      const walletText = $("skrBalance").textContent.replace(/,/g, "");
-      const walletBalance = Number(walletText);
-      $("totalSkrHoldings").textContent = Number.isFinite(walletBalance)
-        ? fmt(walletBalance, 6)
+      const totalHoldings = Number.isFinite(walletSkrBalance) ? walletSkrBalance : 0;
+      $("totalSkrHoldings").textContent = Number.isFinite(totalHoldings)
+        ? fmt(totalHoldings, 6)
         : "—";
+
+      // Update portfolio value
+      if($("positionValue") && currentPrice !== null && Number.isFinite(totalHoldings)){
+        $("positionValue").textContent = usd(totalHoldings * currentPrice);
+      }
 
       return;
     }
@@ -756,15 +764,18 @@ async function fetchStakingData() {
     $("stakedSkr").textContent = fmt(staked, 6);
 
     // Calculate total holdings (wallet + staked)
-    const walletText = $("skrBalance").textContent.replace(/,/g, "");
-    const walletBalance = Number(walletText);
-    const totalHoldings = Number.isFinite(walletBalance) && Number.isFinite(staked)
-      ? walletBalance + staked
-      : "—";
+    const totalHoldings = Number.isFinite(walletSkrBalance) && Number.isFinite(staked)
+      ? walletSkrBalance + staked
+      : staked;
 
     $("totalSkrHoldings").textContent = typeof totalHoldings === "number"
       ? fmt(totalHoldings, 6)
-      : totalHoldings;
+      : "—";
+
+    // Update portfolio value with total holdings
+    if($("positionValue") && currentPrice !== null && Number.isFinite(totalHoldings)){
+      $("positionValue").textContent = usd(totalHoldings * currentPrice);
+    }
 
     // Rewards calculation explanation:
     // Lifetime rewards cannot be reliably calculated from on-chain data alone.
@@ -785,7 +796,7 @@ async function fetchStakingData() {
       shares: shares.toString(),
       sharePrice: sharePrice.toString(),
       staked,
-      walletBalance,
+      walletBalance: walletSkrBalance,
       totalHoldings
     });
 
@@ -848,13 +859,13 @@ async function fetchTokenMarket() {
         ? "Orca SKR / USDC pool price"
         : "Estimated from latest available daily candle";
 
-      const balance = Number(
-        ($("skrBalance").textContent || "").replace(/,/g, "")
-      );
+      // Update portfolio value with total holdings if available
+      const totalHoldingsText = ($("totalSkrHoldings")?.textContent || "").replace(/,/g, "");
+      const totalHoldings = Number(totalHoldingsText) || walletSkrBalance;
 
-      $("positionValue").textContent = Number.isFinite(balance)
-        ? usd(balance * price)
-        : "Price unavailable";
+      if($("positionValue") && Number.isFinite(totalHoldings)){
+        $("positionValue").textContent = usd(totalHoldings * price);
+      }
     } else {
       priceEl.textContent = "Unavailable";
       priceNote.textContent = "No usable pool price returned";
@@ -888,13 +899,13 @@ async function fetchTokenMarket() {
 
       priceNote.textContent = "Estimated from latest daily candle";
 
-      const balance = Number(
-        ($("skrBalance").textContent || "").replace(/,/g, "")
-      );
+      // Update portfolio value with total holdings if available
+      const totalHoldingsText = ($("totalSkrHoldings")?.textContent || "").replace(/,/g, "");
+      const totalHoldings = Number(totalHoldingsText) || walletSkrBalance;
 
-      $("positionValue").textContent = Number.isFinite(balance)
-        ? usd(balance * price)
-        : "Price unavailable";
+      if($("positionValue") && Number.isFinite(totalHoldings)){
+        $("positionValue").textContent = usd(totalHoldings * price);
+      }
     } else {
       priceEl.textContent = "Unavailable";
       priceNote.textContent = "Could not retrieve pool price";
