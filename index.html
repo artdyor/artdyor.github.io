@@ -590,18 +590,51 @@ async function fetchStakingData() {
     let shares = 0n;
 
     try {
-      // Pattern 1: After discriminator + bump + 4 pubkeys (authority, vault, pool, mint)
-      const configOffset = 8 + 1 + (32 * 4);
-      if (configBytes.length >= configOffset + 16) {
-        sharePrice = readU128LE(configBytes, configOffset);
+      // Try multiple offset patterns and use the one that gives sensible results
+      const configPatterns = [
+        { offset: 8 + 1 + (32 * 4), label: "after 4 pubkeys" },
+        { offset: 8 + (32 * 4), label: "no bump, 4 pubkeys" },
+        { offset: 8 + 1 + (32 * 3), label: "after 3 pubkeys" },
+        { offset: 8 + 1 + (32 * 5), label: "after 5 pubkeys" }
+      ];
+
+      // Try each pattern and use the first one that gives a reasonable sharePrice
+      // (between 1e8 and 1e12, which would be 0.1 to 1000 after scaling)
+      for (const pattern of configPatterns) {
+        if (configBytes.length >= pattern.offset + 16) {
+          const testPrice = readU128LE(configBytes, pattern.offset);
+          if (testPrice > 100000000n && testPrice < 10000000000000n) {
+            sharePrice = testPrice;
+            console.log("Using config offset:", pattern.offset, pattern.label, "sharePrice:", sharePrice.toString());
+            break;
+          }
+        }
       }
 
-      // Parse UserStake account structure:
-      // Discriminator (8) + bump (1) + owner (32) + config (32) + shares (u128)
-      const sharesOffset = 8 + 1 + 32 + 32;
-      if (stakeBytes.length >= sharesOffset + 16) {
-        shares = readU128LE(stakeBytes, sharesOffset);
+      // Parse UserStake account - try different patterns
+      const sharesPatterns = [
+        { offset: 8 + 1 + 32 + 32, label: "bump + 2 pubkeys" },
+        { offset: 8 + 32 + 32, label: "no bump, 2 pubkeys" },
+        { offset: 8 + 1 + 32, label: "bump + 1 pubkey" },
+        { offset: 8 + 1 + 32 + 32 + 32, label: "bump + 3 pubkeys" }
+      ];
+
+      for (const pattern of sharesPatterns) {
+        if (stakeBytes.length >= pattern.offset + 16) {
+          const testShares = readU128LE(stakeBytes, pattern.offset);
+          // Shares should be reasonable - not astronomically large
+          if (testShares > 0n && testShares < 1000000000000000000000n) {
+            shares = testShares;
+            console.log("Using shares offset:", pattern.offset, pattern.label, "shares:", shares.toString());
+            break;
+          }
+        }
       }
+
+      if (sharePrice === 0n || shares === 0n) {
+        console.warn("Could not find valid offsets. SharePrice:", sharePrice.toString(), "Shares:", shares.toString());
+      }
+
     } catch (e) {
       console.error("Error parsing staking account structure:", e);
       throw new Error("Failed to parse staking data structure.");
