@@ -833,8 +833,6 @@ async function getPool() {
 async function fetchTokenMarket() {
   const priceEl = $("currentSkrPrice");
   const capEl = $("skrMarketCap");
-  const priceNote = $("priceUpdatedNote");
-  const capNote = $("marketCapNote");
 
   try {
     const pool = await getPool();
@@ -859,10 +857,6 @@ async function fetchTokenMarket() {
         maximumFractionDigits: 10
       });
 
-      priceNote.textContent = a.base_token_price_usd
-        ? "Orca SKR / USDC pool price"
-        : "Estimated from latest available daily candle";
-
       // Update portfolio value with total holdings if available
       const totalHoldingsText = ($("totalSkrHoldings")?.textContent || "").replace(/,/g, "");
       const totalHoldings = Number(totalHoldingsText) || walletSkrBalance;
@@ -872,7 +866,6 @@ async function fetchTokenMarket() {
       }
     } else {
       priceEl.textContent = "Unavailable";
-      priceNote.textContent = "No usable pool price returned";
     }
 
     const cap = Number(a.market_cap_usd);
@@ -880,14 +873,10 @@ async function fetchTokenMarket() {
 
     if (Number.isFinite(cap) && cap > 0) {
       capEl.textContent = usd(cap);
-      capNote.textContent = "Provider-reported market cap";
     } else if (Number.isFinite(fdv) && fdv > 0) {
       capEl.textContent = usd(fdv);
-      capNote.textContent =
-        "Fully diluted valuation, not circulating market cap";
     } else {
       capEl.textContent = "Unavailable";
-      capNote.textContent = "Pool provider did not report market cap";
     }
   } catch (e) {
     console.warn("Orca pool market request failed:", e);
@@ -901,8 +890,6 @@ async function fetchTokenMarket() {
         maximumFractionDigits: 10
       });
 
-      priceNote.textContent = "Estimated from latest daily candle";
-
       // Update portfolio value with total holdings if available
       const totalHoldingsText = ($("totalSkrHoldings")?.textContent || "").replace(/,/g, "");
       const totalHoldings = Number(totalHoldingsText) || walletSkrBalance;
@@ -912,11 +899,9 @@ async function fetchTokenMarket() {
       }
     } else {
       priceEl.textContent = "Unavailable";
-      priceNote.textContent = "Could not retrieve pool price";
     }
 
     capEl.textContent = "Unavailable";
-    capNote.textContent = "Pool market-cap data unavailable";
   }
 }
 
