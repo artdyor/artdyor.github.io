@@ -896,8 +896,7 @@ function drawChart(){
  const h=ch-pad.top-pad.bottom;
  const minT=chartCandles[0].time;
  const maxT=chartCandles[chartCandles.length-1].time;
-const prices=chartCandles.flatMap(c=>[c.low,c.high]); const minP=Math.min(...prices)*.94;
- const maxP=Math.max(...prices)*1.06;
+const prices=chartCandles.map(c=>c.close); const maxP=Math.max(...prices)*1.06;
  const rangeT=Math.max(1,maxT-minT);
  const rangeP=Math.max(1e-8,maxP-minP);
  const x=t=>pad.left+(t-minT)/rangeT*w;
