@@ -510,6 +510,30 @@ if($("solBalance")) $("solBalance").textContent=fmt(sol.value.value/1e9,9); }els
  );
 }
 
+const SHARE_PRICE_SCALE = 1_000_000_000n;
+const SKR_DECIMALS = 6;
+
+async function fetchStakingData() {
+  const [configResult, stakeResult] = await Promise.all([
+    rpc("getAccountInfo", [
+      SKR_STAKE_CONFIG,
+      { encoding: "base64", commitment: "confirmed" }
+    ]),
+    rpc("getAccountInfo", [
+      SKR_USER_STAKE,
+      { encoding: "base64", commitment: "confirmed" }
+    ])
+  ]);
+
+  if (!configResult.value || !stakeResult.value) {
+    throw new Error("Staking account not found.");
+  }
+
+  // Account decoding must use the verified on-chain layout.
+  // Do not display guessed staking values.
+  console.log("SKR staking accounts retrieved successfully.");
+}
+
 // Select a SKR pool, preferring a USDC quote pool and then liquidity.
 async function getPool() {
   // Fixed to the main Orca SKR / USDC pool.
