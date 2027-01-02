@@ -571,12 +571,7 @@ async function fetchStakingData() {
 
   const walletText = $("skrBalance").textContent.replace(/,/g, "");
   const walletBalance = Number(walletText);
-  $("totalSkrHoldings").textContent =
-    Number.isFinite(walletBalance)
-      ? (walletBalance + staked).toLocaleString("en-US", {
-          maximumFractionDigits: 6
-        })
-      : "Unavailable";
+  $("totalSkrHoldings").textContent = "Pending verification";
 
   // Lifetime rewards cannot safely be inferred from shares alone.
   $("stakingRewards").textContent = "Not verified";
