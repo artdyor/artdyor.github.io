@@ -375,8 +375,7 @@ async function fetchBalances(){
  const errors=[];
 
  if(sol.status==="fulfilled"){
-  $("solBalance").textContent=fmt(sol.value.value/1e9,9);
- }else{
+if($("solBalance")) $("solBalance").textContent=fmt(sol.value.value/1e9,9); }else{
   errors.push("SOL balance unavailable.");
  }
 
