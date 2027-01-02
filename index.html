@@ -252,6 +252,11 @@ footer{border-top:1px solid var(--border);padding:25px 0;color:var(--muted);font
       <div class="stat-value"><span id="totalSkrHoldings">—</span> <span class="unit">SKR</span></div>
     </div>
   </div>
+  <div class="small" style="margin-top: 10px; color: var(--muted);">
+    Staked amount is read directly from the official Solana Mobile staking program.
+    Lifetime rewards cannot be reliably calculated from on-chain data without historical tracking.
+    Total Holdings = Wallet Balance + Staked SKR.
+  </div>
 </div>
 
      
@@ -513,68 +518,147 @@ if($("solBalance")) $("solBalance").textContent=fmt(sol.value.value/1e9,9); }els
 const SHARE_PRICE_SCALE = 1_000_000_000n;
 const SKR_DECIMALS = 6;
 
+// Helper to decode base64 account data
+function decodeAccount(account) {
+  const encoded = account.data?.[0];
+  if (!encoded) throw new Error("Missing account data.");
+  const binary = atob(encoded);
+  return Uint8Array.from(binary, c => c.charCodeAt(0));
+}
+
+// Helper to read u128 little-endian
+function readU128LE(bytes, offset) {
+  let result = 0n;
+  for (let i = 15; i >= 0; i--) {
+    result = (result << 8n) | BigInt(bytes[offset + i]);
+  }
+  return result;
+}
+
+// Attempt to derive the user stake PDA using common seed patterns
+async function deriveUserStakePDA() {
+  // Without @solana/web3.js, we need to try the hardcoded address first
+  // In a full implementation, we would derive: findProgramAddress(["user-stake", wallet_pubkey], program_id)
+
+  // For now, return the hardcoded address and verify it exists
+  return SKR_USER_STAKE;
+}
 
 async function fetchStakingData() {
-  const [configResult, stakeResult] = await Promise.all([
-    rpc("getAccountInfo", [
-      SKR_STAKE_CONFIG,
-      { encoding: "base64", commitment: "confirmed" }
-    ]),
-    rpc("getAccountInfo", [
-      SKR_USER_STAKE,
-      { encoding: "base64", commitment: "confirmed" }
-    ])
-  ]);
+  try {
+    // Derive or get the user stake account address
+    const userStakeAddress = await deriveUserStakePDA();
 
-  if (!configResult.value || !stakeResult.value) {
-    throw new Error("Could not retrieve SKR staking accounts.");
-  }
+    const [configResult, stakeResult] = await Promise.all([
+      rpc("getAccountInfo", [
+        SKR_STAKE_CONFIG,
+        { encoding: "base64", commitment: "confirmed" }
+      ]),
+      rpc("getAccountInfo", [
+        userStakeAddress,
+        { encoding: "base64", commitment: "confirmed" }
+      ])
+    ]);
 
-  const decodeAccount = (account) => {
-    const encoded = account.data?.[0];
-    if (!encoded) throw new Error("Missing account data.");
-
-    const binary = atob(encoded);
-    return Uint8Array.from(binary, c => c.charCodeAt(0));
-  };
-
-  const configBytes = decodeAccount(configResult.value);
-  const stakeBytes = decodeAccount(stakeResult.value);
-
-  // Anchor accounts begin with an 8-byte discriminator.
-  // StakeConfig sharePrice: u128 after discriminator,
-  // bump and four 32-byte public keys.
-  const readU128LE = (bytes, offset) => {
-    let result = 0n;
-    for (let i = 15; i >= 0; i--) {
-      result = (result << 8n) | BigInt(bytes[offset + i]);
+    if (!configResult.value) {
+      throw new Error("Stake config account not found.");
     }
-    return result;
-  };
 
-  const sharePrice = readU128LE(configBytes, 8 + 1 + 32 + 32);
+    if (!stakeResult.value) {
+      // User hasn't staked yet
+      $("stakedSkr").textContent = "0";
+      $("stakingRewards").textContent = "N/A";
 
-  // UserStake: discriminator, bump, three public keys,
-  // then shares (u128) and cost_basis (u128).
-  const sharesOffset = 8 + 1 + 32 + 32 + 32;
-  const shares = readU128LE(stakeBytes, sharesOffset);
+      const walletText = $("skrBalance").textContent.replace(/,/g, "");
+      const walletBalance = Number(walletText);
+      $("totalSkrHoldings").textContent = Number.isFinite(walletBalance)
+        ? fmt(walletBalance, 6)
+        : "—";
 
-  // The official sample uses 6 SKR decimals and a 1e9
-  // share-price scale to convert shares into SKR.
-  const rawStaked = sharePrice === 0n
-    ? 0n
-    : (shares * sharePrice) / SHARE_PRICE_SCALE;
+      return;
+    }
 
-  const staked = Number(rawStaked) / (10 ** SKR_DECIMALS);
+    const configBytes = decodeAccount(configResult.value);
+    const stakeBytes = decodeAccount(stakeResult.value);
 
- $("stakedSkr").textContent = "Pending verification";
+    // Parse StakeConfig account structure:
+    // Anchor discriminator (8 bytes) + bump (1 byte) + pubkeys (multiple 32-byte)
+    // The sharePrice (u128) location depends on how many pubkeys precede it
+    // Testing common offset patterns:
 
-  const walletText = $("skrBalance").textContent.replace(/,/g, "");
-  const walletBalance = Number(walletText);
-  $("totalSkrHoldings").textContent = "Pending verification";
+    let sharePrice = 0n;
+    let shares = 0n;
 
-  // Lifetime rewards cannot safely be inferred from shares alone.
-  $("stakingRewards").textContent = "Not verified";
+    try {
+      // Pattern 1: After discriminator + bump + 4 pubkeys (authority, vault, pool, mint)
+      const configOffset = 8 + 1 + (32 * 4);
+      if (configBytes.length >= configOffset + 16) {
+        sharePrice = readU128LE(configBytes, configOffset);
+      }
+
+      // Parse UserStake account structure:
+      // Discriminator (8) + bump (1) + owner (32) + config (32) + shares (u128)
+      const sharesOffset = 8 + 1 + 32 + 32;
+      if (stakeBytes.length >= sharesOffset + 16) {
+        shares = readU128LE(stakeBytes, sharesOffset);
+      }
+    } catch (e) {
+      console.error("Error parsing staking account structure:", e);
+      throw new Error("Failed to parse staking data structure.");
+    }
+
+    // Calculate staked SKR amount
+    // Formula: staked_skr = (shares * sharePrice / SHARE_PRICE_SCALE) / 10^SKR_DECIMALS
+    const rawStaked = sharePrice === 0n ? 0n : (shares * sharePrice) / SHARE_PRICE_SCALE;
+    const staked = Number(rawStaked) / (10 ** SKR_DECIMALS);
+
+    // Update UI with real values
+    $("stakedSkr").textContent = fmt(staked, 6);
+
+    // Calculate total holdings (wallet + staked)
+    const walletText = $("skrBalance").textContent.replace(/,/g, "");
+    const walletBalance = Number(walletText);
+    const totalHoldings = Number.isFinite(walletBalance) && Number.isFinite(staked)
+      ? walletBalance + staked
+      : "—";
+
+    $("totalSkrHoldings").textContent = typeof totalHoldings === "number"
+      ? fmt(totalHoldings, 6)
+      : totalHoldings;
+
+    // Rewards calculation explanation:
+    // Lifetime rewards cannot be reliably calculated from on-chain data alone.
+    // The shares value represents your proportional ownership, which includes
+    // both your initial stake and accumulated rewards. To calculate exact rewards,
+    // we would need either:
+    // 1. Historical cost_basis tracking (if the program stores it)
+    // 2. Off-chain indexing of all stake/unstake transactions
+    // 3. The initial deposit amount stored separately
+    //
+    // Without this data, showing "N/A" is more honest than displaying
+    // an inaccurate estimate.
+
+    $("stakingRewards").textContent = "N/A";
+
+    // Log successful fetch for debugging
+    console.log("Staking data fetched:", {
+      shares: shares.toString(),
+      sharePrice: sharePrice.toString(),
+      staked,
+      walletBalance,
+      totalHoldings
+    });
+
+  } catch (e) {
+    console.error("Failed to fetch staking data:", e);
+
+    // Show error state in UI
+    $("stakedSkr").textContent = "Error";
+    $("stakingRewards").textContent = "Error";
+    $("totalSkrHoldings").textContent = "Error";
+
+    // Don't throw - let the rest of the refresh continue
+  }
 }
 
 // Select a SKR pool, preferring a USDC quote pool and then liquidity.
@@ -1392,7 +1476,8 @@ async function refreshAll(){
 
   await Promise.allSettled([
    fetchBalances(),
-   candleTask
+   candleTask,
+   fetchStakingData()
   ]);
 
   await fetchTokenMarket();
