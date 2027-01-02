@@ -567,9 +567,7 @@ async function fetchStakingData() {
 
   const staked = Number(rawStaked) / (10 ** SKR_DECIMALS);
 
-  $("stakedSkr").textContent = staked.toLocaleString("en-US", {
-    maximumFractionDigits: 6
-  });
+ $("stakedSkr").textContent = "Pending verification";
 
   const walletText = $("skrBalance").textContent.replace(/,/g, "");
   const walletBalance = Number(walletText);
